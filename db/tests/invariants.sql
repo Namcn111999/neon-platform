@@ -84,6 +84,16 @@ SELECT expect_fail('thi giám sát thiếu đề', $q$INSERT INTO live_sessions 
 SELECT expect_fail('điểm vượt tối đa', $q$INSERT INTO live_session_scores VALUES ('00000000-0000-0000-0000-0000000000e1','Kiến thức',5,4,NULL)$q$);
 SELECT expect_fail('hai kế hoạch học cùng lúc', $q$INSERT INTO study_plans (user_id,exam_date) VALUES ('00000000-0000-0000-0000-000000000002','2031-06-01'),('00000000-0000-0000-0000-000000000002','2031-06-02')$q$);
 
+
+-- kiểm tra dữ liệu đầu vào ở lớp cuối
+SELECT expect_fail('email sai định dạng', $q$INSERT INTO users (email,display_name) VALUES ('khong-hop-le','Tên')$q$);
+SELECT expect_fail('email có khoảng trắng', $q$INSERT INTO users (email,display_name) VALUES ('a b@x.vn','Tên')$q$);
+SELECT expect_fail('tên có thẻ HTML', $q$INSERT INTO users (email,display_name) VALUES ('ok1@x.vn','<b>x</b>')$q$);
+SELECT expect_fail('tên quá ngắn', $q$INSERT INTO users (email,display_name) VALUES ('ok2@x.vn','A')$q$);
+SELECT expect_fail('mã giảm giá có ký tự lạ', $q$INSERT INTO coupons (code,kind,value) VALUES ('A;DROP','fixed',1000)$q$);
+SELECT expect_fail('giảm phần trăm quá 100', $q$INSERT INTO coupons (code,kind,value) VALUES ('GIAM200','percent',200)$q$);
+SELECT expect_fail('buổi 1-1 quá 3 giờ', $q$INSERT INTO live_sessions (teacher_id,student_id,kind,scheduled_at,ends_at) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','oral','2031-01-01 10:00+00','2031-01-01 14:00+00')$q$);
+
 SELECT name, CASE WHEN ok THEN 'ĐẠT' ELSE 'HỎNG' END AS kq FROM r ORDER BY ok, name;
 SELECT CASE WHEN bool_and(ok) THEN 'TẤT CẢ ĐẠT' ELSE 'CÓ LỖI' END AS tong FROM r;
 ROLLBACK;

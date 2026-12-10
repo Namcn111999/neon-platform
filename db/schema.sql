@@ -897,6 +897,13 @@ CREATE TABLE study_plan_items (
 );
 CREATE INDEX study_plan_items_idx ON study_plan_items (plan_id, week_no);
 
+-- ========== Ràng buộc kiểm tra dữ liệu ở lớp cuối (docs/04-api/05-validation-security.md) ==========
+ALTER TABLE users ADD CONSTRAINT ck_users_email CHECK (length(email) <= 254 AND email ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$');
+ALTER TABLE users ADD CONSTRAINT ck_users_name CHECK (char_length(display_name) BETWEEN 2 AND 60 AND display_name !~ '[<>\u202E[:cntrl:]]');
+ALTER TABLE coupons ADD CONSTRAINT ck_coupon_code CHECK (code ~ '^[A-Za-z0-9]{4,24}$');
+ALTER TABLE coupons ADD CONSTRAINT ck_coupon_percent CHECK (kind <> 'percent' OR value BETWEEN 1 AND 100);
+ALTER TABLE live_sessions ADD CONSTRAINT ck_live_length CHECK (ends_at - scheduled_at <= interval '3 hours');
+
 -- Phân vùng khởi tạo: tháng hiện tại và 3 tháng tới; outbox 7 ngày tới. Tác vụ định kỳ gọi lại hằng ngày.
 DO $$ BEGIN
   PERFORM create_month_partitions('audit_logs', current_date, 4);

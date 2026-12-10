@@ -19,6 +19,7 @@
 | D14 | Kiểm soát tăng trưởng dữ liệu: mọi danh sách phân trang có trần, khoảng thời gian bắt buộc, truy vấn có thời gian chờ, bảng lớn có phân vùng và vòng đời dọn dữ liệu (`docs/04-api/04-data-growth.md`); load test trên dữ liệu đúng quy mô là cổng phát hành | Chủ dự án yêu cầu, 2026-12-10 |
 | D15 | Thêm hai nhóm tính năng thời gian thực: **thách đấu** học sinh với học sinh và **thi 1-1** giáo viên với học sinh; thêm khu **ôn thi vào lớp 10 chuyên** | Chủ dự án yêu cầu; xem BR-RTM, ADR-14/15, bảng `duels*`, `live_*`, `study_*` |
 | D16 | Thiết kế đầy đủ điện thoại (<600), máy tính bảng (600 đến 1024) và máy tính (>=1025) cho học sinh, phụ huynh, giáo viên; có bộ thành phần nền `Base` | Chủ dự án chọn phạm vi này |
+| D17 | Chuẩn kiểm tra đầu vào và bảo mật bắt buộc cho mọi module: `docs/04-api/05-validation-security.md` (lược đồ chặt, CSP, 2FA nhân sự, giới hạn tần suất, webhook idempotent, quét CI); thêm BR-SEC-07..14 và ràng buộc CHECK ở CSDL | Chủ dự án yêu cầu validate và tăng bảo mật |
 
 ## Chờ chốt
 | # | Câu hỏi | Gợi ý |
@@ -41,3 +42,4 @@
 | C16 | Nhà cung cấp video 1-1 (LiveKit, Daily, Agora), giá theo phút, vùng máy chủ gần Việt Nam | Thử nghiệm độ trễ ở M5 |
 | C17 | Giá buổi 1-1 và tỉ lệ chia với giáo viên; có bán gói nhiều buổi không | Chủ dự án quyết |
 | C18 | Ngưỡng tuổi cần phụ huynh đồng ý ghi hình; thời hạn lưu bản ghi (đề xuất 90 ngày) | Cần tư vấn pháp lý (Nghị định 13/2023) |
+| C19 | WAF/CDN (gợi ý Cloudflare), Turnstile, kho bí mật, ngân sách kiểm thử xâm nhập, người phụ trách bảo mật | Xem mục 12 của tài liệu bảo mật |

@@ -90,6 +90,14 @@
 | BR-SEC-04 | Mọi tải lên: kiểm loại thật của tệp, giới hạn dung lượng, quét virus, lưu ngoài thư mục web, đặt tên ngẫu nhiên. |
 | BR-SEC-05 | Hành động nhạy cảm (mục 5 của `03-roles-permissions.md`) ghi audit log không sửa được. |
 | BR-SEC-06 | Dữ liệu cá nhân: thu thập tối thiểu, có thời hạn lưu giữ, hỗ trợ xuất và xóa theo yêu cầu. |
+| BR-SEC-07 | Mọi đầu vào được kiểm bằng lược đồ chặt ở máy chủ, từ chối trường lạ; máy khách không bao giờ quyết định giá, quyền, vai trò hay trạng thái thanh toán. |
+| BR-SEC-08 | Mọi truy cập đối tượng kiểm quyền sở hữu hoặc vai trò (chống IDOR); không có quyền thì trả 404. |
+| BR-SEC-09 | Tài khoản quản trị, tài chính, kiểm duyệt, biên tập bắt buộc 2FA; thao tác nhạy cảm yêu cầu xác thực lại. |
+| BR-SEC-10 | Đăng nhập, quên mật khẩu, đăng ký không tiết lộ email có tồn tại; có giới hạn tần suất và CAPTCHA khi nghi ngờ. |
+| BR-SEC-11 | Webhook thanh toán phải đúng chữ ký, đúng số tiền và được xử lý idempotent. |
+| BR-SEC-12 | Nội dung do người dùng tạo luôn được làm sạch khi hiển thị; không chạy mã hay nhúng nguồn ngoài. |
+| BR-SEC-13 | Tiêu đề bảo mật (CSP chặt, HSTS, chống nhúng khung) bật ở mọi môi trường ngoài máy phát triển. |
+| BR-SEC-14 | Không đưa bí mật vào mã; mọi phụ thuộc được quét lỗ hổng trước khi phát hành. |
 
 ## Thi thời gian thực (RTM)
 | ID | Quy tắc |

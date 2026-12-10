@@ -10,6 +10,7 @@ Cập nhật lần cuối: 2026-12-10 (cuối ngày)
 - **Giai đoạn 4, Thiết kế API và dữ liệu** (bản nháp): `db/schema.sql` (chạy được trên PostgreSQL 16, kèm `db/tests/invariants.sql` kiểm 23 kiểm tra (bất biến và phân vùng)), quy ước và danh sách endpoint v1 (`docs/04-api/`), thiết kế tự tạo đề từ tệp, **kiểm soát tăng trưởng dữ liệu** (phân vùng, vòng đời, ngân sách truy vấn; `04-data-growth.md`).
 
 - **Bổ sung theo yêu cầu mới (D15, D16)**: bộ thành phần nền; điện thoại và máy tính bảng cho học sinh, phụ huynh, giáo viên; khu ôn thi chuyên; thách đấu; thi 1-1 giáo viên và học sinh (tổng 51 bảng thiết kế). Thêm yêu cầu nhóm L, quy tắc BR-RTM-01..12, ADR-14/15, 11 bảng mới trong `db/schema.sql` (kiểm 36 bất biến, đạt), endpoint và sự kiện WebSocket.
+- **Bảo mật và kiểm tra dữ liệu (D17)**: `docs/04-api/05-validation-security.md`, BR-SEC-07..14, 7 ràng buộc CHECK mới ở CSDL (tổng 43 kiểm tra, đạt).
 
 ## Đang chờ
 - Chốt C15 đến C18 (công thức điểm thách đấu, nhà cung cấp video, giá buổi 1-1, ghi hình và tuổi).
