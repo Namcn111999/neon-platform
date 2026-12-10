@@ -1,0 +1,687 @@
+-- Neon: lược đồ PostgreSQL (bản thiết kế, đã kiểm chạy được trên PostgreSQL 16+).
+-- Quy ước: id UUID do ứng dụng sinh (UUID v7); thời gian timestamptz UTC; tiền bigint VND.
+-- Mỗi mục có tham chiếu tới quy tắc nghiệp vụ (BR-*) và bất biến trong docs/02-architecture/02-domain-model.md mục 9.
+
+BEGIN;
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- gen_random_uuid() dự phòng, digest()
+CREATE EXTENSION IF NOT EXISTS citext;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+-- ============ 0. Hàm dùng chung ============
+CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN NEW.updated_at := now(); RETURN NEW; END $$;
+
+CREATE OR REPLACE FUNCTION forbid_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION 'Bảng % chỉ được chèn thêm (append-only)', TG_TABLE_NAME USING ERRCODE = '42501'; END $$;
+
+-- ============ 1. Định danh ============
+CREATE TABLE users (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email         citext NOT NULL UNIQUE,
+  email_verified_at timestamptz,
+  password_hash text,                       -- null nếu chỉ đăng nhập qua Google
+  display_name  text NOT NULL,
+  avatar_file_id uuid,
+  grade         smallint CHECK (grade BETWEEN 1 AND 12),
+  birth_date    date,
+  locale        text NOT NULL DEFAULT 'vi' CHECK (locale IN ('vi','en')),
+  timezone      text NOT NULL DEFAULT 'Asia/Ho_Chi_Minh',
+  status        text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','active','suspended','deleted')),
+  mfa_secret    text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now(),
+  deleted_at    timestamptz
+);
+CREATE TRIGGER trg_users_updated BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE user_roles (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role    text NOT NULL CHECK (role IN ('student','parent','teacher','moderator','editor','finance','admin')),
+  granted_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, role)
+);
+
+CREATE TABLE auth_identities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider text NOT NULL CHECK (provider IN ('google','facebook','zalo')),
+  provider_uid text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider, provider_uid)
+);
+
+CREATE TABLE sessions (                      -- BR-SEC-03: chỉ lưu băm refresh token
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  family_id uuid NOT NULL,                   -- một chuỗi xoay vòng; tái sử dụng token cũ thì thu hồi cả family
+  refresh_hash bytea NOT NULL UNIQUE,
+  device_label text,
+  ip inet,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL,
+  rotated_at timestamptz,
+  revoked_at timestamptz
+);
+CREATE INDEX ix_sessions_user_active ON sessions (user_id) WHERE revoked_at IS NULL;
+
+CREATE TABLE family_links (                  -- BR-FAM-*
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  parent_id uuid NOT NULL REFERENCES users(id),
+  child_id  uuid NOT NULL REFERENCES users(id),
+  status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited','active','revoked')),
+  invite_code_hash bytea UNIQUE,
+  visibility jsonb NOT NULL DEFAULT '{"progress":true,"exams":true,"community":false}',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  confirmed_at timestamptz,
+  CHECK (parent_id <> child_id),
+  UNIQUE (parent_id, child_id)
+);
+
+CREATE TABLE guardian_consents (             -- ACC-07
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  child_id uuid NOT NULL REFERENCES users(id),
+  guardian_id uuid NOT NULL REFERENCES users(id),
+  policy_version text NOT NULL,
+  given_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz
+);
+
+-- ============ 2. Tệp và media ============
+CREATE TABLE files (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid REFERENCES users(id),
+  purpose text NOT NULL CHECK (purpose IN ('avatar','document','lesson_attachment','exam_import','question_image','cover')),
+  storage_key text NOT NULL UNIQUE,
+  original_name text NOT NULL,
+  mime text NOT NULL,
+  size_bytes bigint NOT NULL CHECK (size_bytes >= 0),
+  sha256 bytea,
+  scan_status text NOT NULL DEFAULT 'pending' CHECK (scan_status IN ('pending','clean','infected','error')),  -- DOC-03
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_files_sha ON files (sha256);   -- phát hiện trùng khi tải lên
+
+CREATE TABLE media_assets (                  -- video ở dịch vụ ngoài (ADR-05)
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider text NOT NULL CHECK (provider IN ('bunny','cloudflare')),
+  provider_asset_id text NOT NULL,
+  status text NOT NULL DEFAULT 'uploading' CHECK (status IN ('uploading','processing','ready','failed')),
+  duration_seconds int,
+  uploaded_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider, provider_asset_id)
+);
+
+-- ============ 3. Danh mục và khóa học ============
+CREATE TABLE taxonomy_nodes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  parent_id uuid REFERENCES taxonomy_nodes(id),
+  kind text NOT NULL CHECK (kind IN ('level','grade','topic','exam_type')),
+  slug text NOT NULL,
+  name text NOT NULL,
+  position int NOT NULL DEFAULT 0,
+  UNIQUE (parent_id, slug)
+);
+
+CREATE TABLE courses (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug text NOT NULL UNIQUE,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','published','archived')),
+  current_version_id uuid,                   -- FK thêm sau để tránh vòng
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TRIGGER trg_courses_updated BEFORE UPDATE ON courses FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE course_versions (               -- BR-ACC-03: bất biến sau khi xuất bản
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id uuid NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  version_no int NOT NULL,
+  state text NOT NULL DEFAULT 'draft' CHECK (state IN ('draft','in_review','published','superseded')),
+  title text NOT NULL,
+  summary text,
+  description_md text,
+  cover_file_id uuid REFERENCES files(id),
+  seo jsonb NOT NULL DEFAULT '{}',
+  published_at timestamptz,
+  reviewed_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (course_id, version_no),
+  CHECK ((state = 'published') = (published_at IS NOT NULL) OR state = 'superseded')
+);
+ALTER TABLE courses ADD CONSTRAINT fk_courses_current FOREIGN KEY (current_version_id) REFERENCES course_versions(id);
+CREATE UNIQUE INDEX ux_one_draft_per_course ON course_versions (course_id) WHERE state IN ('draft','in_review');
+
+CREATE TABLE course_authors (
+  course_id uuid NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id),
+  PRIMARY KEY (course_id, user_id)
+);
+CREATE TABLE course_taxonomy (
+  course_id uuid NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  node_id uuid NOT NULL REFERENCES taxonomy_nodes(id),
+  PRIMARY KEY (course_id, node_id)
+);
+
+CREATE TABLE sections (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_version_id uuid NOT NULL REFERENCES course_versions(id) ON DELETE CASCADE,
+  title text NOT NULL,
+  position int NOT NULL,
+  UNIQUE (course_version_id, position) DEFERRABLE INITIALLY DEFERRED
+);
+
+CREATE TABLE lessons (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lesson_key uuid NOT NULL,                  -- ổn định qua các phiên bản, giữ tiến độ học
+  section_id uuid NOT NULL REFERENCES sections(id) ON DELETE CASCADE,
+  type text NOT NULL CHECK (type IN ('video','document','quiz','exam')),
+  title text NOT NULL,
+  position int NOT NULL,
+  is_free_preview boolean NOT NULL DEFAULT false,   -- CAT-05
+  media_asset_id uuid REFERENCES media_assets(id),
+  body_md text,                              -- nội dung chữ, công thức $...$ hoặc mhchem
+  exam_id uuid,                              -- FK thêm sau
+  require_complete boolean NOT NULL DEFAULT false,
+  allow_download boolean NOT NULL DEFAULT false,
+  chapters jsonb NOT NULL DEFAULT '[]',      -- mục lục theo thời gian: [{at:0,title:"..."}]
+  UNIQUE (section_id, position) DEFERRABLE INITIALLY DEFERRED
+);  -- bài video chưa có video vẫn lưu được ở bản nháp; kiểm đủ video khi gửi duyệt ở tầng ứng dụng
+CREATE INDEX ix_lessons_key ON lessons (lesson_key);
+
+CREATE TABLE lesson_files (
+  lesson_id uuid NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  document_id uuid,                          -- FK thêm sau
+  position int NOT NULL DEFAULT 0,
+  PRIMARY KEY (lesson_id, position)
+);
+
+-- ============ 4. Thương mại ============
+CREATE TABLE products (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  type text NOT NULL CHECK (type IN ('course','bundle','exam_pack','subscription','document')),
+  name text NOT NULL,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','archived')),
+  access_days int CHECK (access_days IS NULL OR access_days > 0),   -- null = trọn đời
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE product_items (                 -- sản phẩm chứa những gì
+  product_id uuid NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  item_type text NOT NULL CHECK (item_type IN ('course','exam','document')),
+  item_id uuid NOT NULL,
+  PRIMARY KEY (product_id, item_type, item_id)
+);
+CREATE INDEX ix_product_items_item ON product_items (item_type, item_id);
+CREATE TABLE prices (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id uuid NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  amount bigint NOT NULL CHECK (amount >= 0),
+  list_amount bigint CHECK (list_amount IS NULL OR list_amount >= amount),
+  starts_at timestamptz NOT NULL DEFAULT now(),
+  ends_at timestamptz,
+  CHECK (ends_at IS NULL OR ends_at > starts_at)
+);
+
+CREATE TABLE coupons (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code citext NOT NULL UNIQUE,
+  kind text NOT NULL CHECK (kind IN ('percent','fixed')),
+  value bigint NOT NULL CHECK (value > 0),
+  max_uses int, per_user_limit int NOT NULL DEFAULT 1,
+  min_order bigint NOT NULL DEFAULT 0,
+  starts_at timestamptz, ends_at timestamptz,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','expired')),
+  CHECK (kind <> 'percent' OR value <= 100)
+);
+
+CREATE TABLE orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code text NOT NULL UNIQUE,                 -- mã đơn người đọc được, ví dụ DH-1042
+  payer_id uuid NOT NULL REFERENCES users(id),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','expired','cancelled','refunded','partially_refunded')),
+  subtotal bigint NOT NULL CHECK (subtotal >= 0),
+  discount bigint NOT NULL DEFAULT 0 CHECK (discount >= 0),
+  total bigint NOT NULL,
+  expires_at timestamptz NOT NULL,
+  idempotency_key text NOT NULL,
+  paid_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (total = subtotal - discount AND total >= 0),
+  UNIQUE (payer_id, idempotency_key)
+);
+CREATE INDEX ix_orders_status_exp ON orders (expires_at) WHERE status = 'pending';
+
+CREATE TABLE order_items (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id uuid NOT NULL REFERENCES products(id),
+  beneficiary_id uuid NOT NULL REFERENCES users(id),     -- BR-PAY-14
+  unit_price bigint NOT NULL CHECK (unit_price >= 0),
+  line_total bigint NOT NULL CHECK (line_total >= 0),
+  product_snapshot jsonb NOT NULL                        -- BR-PAY-02
+);
+CREATE INDEX ix_order_items_order ON order_items (order_id);
+
+CREATE TABLE coupon_redemptions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  coupon_id uuid NOT NULL REFERENCES coupons(id),
+  order_id uuid NOT NULL UNIQUE REFERENCES orders(id),
+  user_id uuid NOT NULL REFERENCES users(id),
+  released_at timestamptz                                -- trả lượt khi đơn hết hạn
+);
+
+CREATE TABLE payments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL REFERENCES orders(id),
+  provider text NOT NULL CHECK (provider IN ('vnpay','momo','payos')),
+  provider_txn_id text,
+  amount bigint NOT NULL CHECK (amount > 0),
+  status text NOT NULL DEFAULT 'initiated' CHECK (status IN ('initiated','succeeded','failed','refunded')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  succeeded_at timestamptz
+);
+-- BR-PAY-06: một giao dịch cổng chỉ ứng với một payment
+CREATE UNIQUE INDEX ux_payment_provider_txn ON payments (provider, provider_txn_id) WHERE provider_txn_id IS NOT NULL;
+-- Bất biến 1: mỗi đơn chỉ có một payment thành công
+CREATE UNIQUE INDEX ux_one_success_per_order ON payments (order_id) WHERE status = 'succeeded';
+
+CREATE TABLE payment_events (                -- webhook thô, chống xử lý trùng
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider text NOT NULL,
+  event_key text NOT NULL,
+  payment_id uuid REFERENCES payments(id),
+  raw jsonb NOT NULL,
+  signature_ok boolean NOT NULL,
+  processed_at timestamptz,
+  received_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider, event_key)
+);
+
+CREATE TABLE refunds (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL REFERENCES orders(id),
+  amount bigint NOT NULL CHECK (amount > 0),
+  reason text NOT NULL,
+  status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','approved','rejected','completed')),
+  requested_by uuid NOT NULL REFERENCES users(id),
+  approved_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (status NOT IN ('approved','completed') OR approved_by IS NOT NULL)
+);
+
+-- ============ 5. Quyền truy cập và tiến độ ============
+CREATE TABLE entitlements (                  -- ADR-10, tách khỏi đơn hàng
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  beneficiary_id uuid NOT NULL REFERENCES users(id),
+  product_id uuid NOT NULL REFERENCES products(id),
+  source text NOT NULL CHECK (source IN ('purchase','gift','manual_grant','subscription')),
+  order_item_id uuid REFERENCES order_items(id),
+  grant_reason text,
+  granted_by uuid REFERENCES users(id),
+  starts_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz,
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Bất biến 2: có đơn đã thanh toán hoặc cấp tay có lý do
+  CHECK ((source IN ('purchase','subscription') AND order_item_id IS NOT NULL)
+      OR (source IN ('gift','manual_grant') AND grant_reason IS NOT NULL AND granted_by IS NOT NULL))
+);
+CREATE INDEX ix_ent_lookup ON entitlements (beneficiary_id, product_id) WHERE revoked_at IS NULL;
+CREATE UNIQUE INDEX ux_ent_order_item ON entitlements (order_item_id) WHERE order_item_id IS NOT NULL;  -- cấp quyền idempotent
+
+CREATE TABLE lesson_progress (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lesson_key uuid NOT NULL,
+  watched_seconds int NOT NULL DEFAULT 0,
+  watched_ranges jsonb NOT NULL DEFAULT '[]',
+  last_position int NOT NULL DEFAULT 0,
+  completed_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, lesson_key)
+);
+
+-- ============ 6. Thư viện tài liệu ============
+CREATE TABLE documents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug text NOT NULL UNIQUE,
+  title text NOT NULL,
+  description text,
+  kind text NOT NULL DEFAULT 'study' CHECK (kind IN ('study','exam_source')),
+  access_level text NOT NULL DEFAULT 'login' CHECK (access_level IN ('public','login','course','paid')),
+  product_id uuid REFERENCES products(id),
+  grade smallint, 
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','pending_review','published','rejected','removed')),
+  uploaded_by uuid NOT NULL REFERENCES users(id),
+  reviewed_by uuid REFERENCES users(id),
+  reject_reason text,
+  license_status text NOT NULL DEFAULT 'unknown' CHECK (license_status IN ('unknown','own_work','licensed','public_domain')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (access_level <> 'paid' OR product_id IS NOT NULL)
+);
+CREATE TRIGGER trg_documents_updated BEFORE UPDATE ON documents FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TABLE document_files (
+  document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  file_id uuid NOT NULL REFERENCES files(id),
+  position int NOT NULL DEFAULT 0,
+  PRIMARY KEY (document_id, file_id)
+);
+CREATE TABLE document_taxonomy (
+  document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  node_id uuid NOT NULL REFERENCES taxonomy_nodes(id),
+  PRIMARY KEY (document_id, node_id)
+);
+CREATE TABLE document_downloads (            -- DOC-05, hạn mức tải mỗi ngày
+  id bigserial PRIMARY KEY,
+  document_id uuid NOT NULL REFERENCES documents(id),
+  user_id uuid NOT NULL REFERENCES users(id),
+  downloaded_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_dl_user_day ON document_downloads (user_id, downloaded_at);
+ALTER TABLE lesson_files ADD CONSTRAINT fk_lf_doc FOREIGN KEY (document_id) REFERENCES documents(id);
+
+-- ============ 7. Ngân hàng câu hỏi và đề thi ============
+CREATE TABLE questions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  current_version_id uuid,
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE question_versions (             -- Bất biến 4: đã xuất bản thì không sửa
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  question_id uuid NOT NULL REFERENCES questions(id),
+  version_no int NOT NULL,
+  type text NOT NULL CHECK (type IN ('mcq_single','mcq_multi','true_false_set','numeric','formula','equation','essay')),
+  body jsonb NOT NULL,                       -- đề bài, lựa chọn, hình
+  answer_spec jsonb NOT NULL,                -- kiểm bằng Zod theo type ở tầng ứng dụng
+  solution jsonb,
+  rubric jsonb,                              -- barem cho tự luận (BR-EXM-11)
+  difficulty smallint CHECK (difficulty BETWEEN 1 AND 5),
+  source text,
+  license_status text NOT NULL DEFAULT 'unknown' CHECK (license_status IN ('unknown','own_work','licensed','public_domain')),
+  state text NOT NULL DEFAULT 'draft' CHECK (state IN ('draft','published','retired')),
+  origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','csv','import_file')),
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (question_id, version_no),
+  CHECK (type <> 'essay' OR rubric IS NOT NULL OR state = 'draft')
+);
+ALTER TABLE questions ADD CONSTRAINT fk_q_current FOREIGN KEY (current_version_id) REFERENCES question_versions(id);
+CREATE TABLE question_taxonomy (
+  question_id uuid NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  node_id uuid NOT NULL REFERENCES taxonomy_nodes(id),
+  PRIMARY KEY (question_id, node_id)
+);
+
+CREATE TABLE exams (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug text NOT NULL UNIQUE,
+  current_version_id uuid,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')),
+  access_level text NOT NULL DEFAULT 'login' CHECK (access_level IN ('public','login','course','paid')),
+  product_id uuid REFERENCES products(id),
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (access_level <> 'paid' OR product_id IS NOT NULL)
+);
+ALTER TABLE lessons ADD CONSTRAINT fk_lesson_exam FOREIGN KEY (exam_id) REFERENCES exams(id);
+CREATE TABLE exam_versions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  exam_id uuid NOT NULL REFERENCES exams(id),
+  version_no int NOT NULL,
+  title text NOT NULL,
+  state text NOT NULL DEFAULT 'draft' CHECK (state IN ('draft','published','superseded')),
+  duration_seconds int NOT NULL CHECK (duration_seconds > 0),
+  mode text NOT NULL DEFAULT 'mock' CHECK (mode IN ('practice','mock')),   -- EXM-07
+  max_attempts int,
+  rules jsonb NOT NULL DEFAULT '{"shuffle_questions":true,"shuffle_options":true,"show_solution":"after_submit"}',
+  opens_at timestamptz, closes_at timestamptz,
+  source_import_job_id uuid,                 -- đề được tạo từ tệp nào
+  published_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (exam_id, version_no),
+  CHECK (closes_at IS NULL OR opens_at IS NULL OR closes_at > opens_at)
+);
+ALTER TABLE exams ADD CONSTRAINT fk_exam_current FOREIGN KEY (current_version_id) REFERENCES exam_versions(id);
+CREATE TABLE exam_items (
+  exam_version_id uuid NOT NULL REFERENCES exam_versions(id) ON DELETE CASCADE,
+  question_version_id uuid NOT NULL REFERENCES question_versions(id),
+  position int NOT NULL,
+  points numeric(6,2) NOT NULL CHECK (points > 0),
+  section_label text,
+  PRIMARY KEY (exam_version_id, question_version_id),
+  UNIQUE (exam_version_id, position) DEFERRABLE INITIALLY DEFERRED
+);
+
+CREATE TABLE attempts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  exam_version_id uuid NOT NULL REFERENCES exam_versions(id),
+  user_id uuid NOT NULL REFERENCES users(id),
+  status text NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress','submitted','auto_submitted','graded')),
+  started_at timestamptz NOT NULL DEFAULT now(),
+  ends_at timestamptz NOT NULL,              -- BR-EXM-03: do máy chủ quyết định
+  submitted_at timestamptz,
+  snapshot jsonb NOT NULL,                   -- BR-EXM-02
+  score numeric(7,2),                        -- tổng hợp từ grading_records, làm tròn một lần (BR-EXM-15)
+  CHECK (ends_at > started_at)
+);
+-- Bất biến 3: một lượt đang làm cho mỗi người mỗi đề
+CREATE UNIQUE INDEX ux_one_active_attempt ON attempts (exam_version_id, user_id) WHERE status = 'in_progress';
+CREATE INDEX ix_attempts_user ON attempts (user_id, started_at DESC);
+CREATE INDEX ix_attempts_deadline ON attempts (ends_at) WHERE status = 'in_progress';  -- worker tự nộp hết giờ
+
+CREATE TABLE attempt_answers (               -- BR-EXM-05; phân vùng băm theo attempt_id
+  attempt_id uuid NOT NULL,
+  question_version_id uuid NOT NULL,
+  answer jsonb NOT NULL,
+  seq int NOT NULL,
+  saved_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (attempt_id, question_version_id)
+) PARTITION BY HASH (attempt_id);
+DO $$ BEGIN
+  FOR i IN 0..15 LOOP
+    EXECUTE format('CREATE TABLE attempt_answers_p%s PARTITION OF attempt_answers FOR VALUES WITH (MODULUS 16, REMAINDER %s)', i, i);
+  END LOOP;
+END $$;
+
+CREATE TABLE grading_records (               -- BR-EXM-12: chỉ chèn thêm
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  attempt_id uuid NOT NULL REFERENCES attempts(id),
+  question_version_id uuid NOT NULL REFERENCES question_versions(id),
+  points numeric(6,2) NOT NULL CHECK (points >= 0),
+  max_points numeric(6,2) NOT NULL,
+  method text NOT NULL CHECK (method IN ('auto','manual','regrade','appeal')),
+  graded_by uuid REFERENCES users(id),
+  reason text,
+  detail jsonb,                              -- theo từng ý barem, phản hồi cho học sinh
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (points <= max_points),
+  CHECK (method = 'auto' OR graded_by IS NOT NULL)
+);
+CREATE INDEX ix_grading_latest ON grading_records (attempt_id, question_version_id, created_at DESC);
+CREATE TRIGGER trg_grading_append_only BEFORE UPDATE OR DELETE ON grading_records FOR EACH ROW EXECUTE FUNCTION forbid_change();
+
+-- Điểm hiệu lực: bản ghi mới nhất theo (attempt, question)
+CREATE VIEW effective_grades AS
+SELECT DISTINCT ON (attempt_id, question_version_id) attempt_id, question_version_id, points, max_points, method, created_at
+FROM grading_records ORDER BY attempt_id, question_version_id, created_at DESC, id DESC;
+
+-- Bất biến 4: chặn sửa bản đã xuất bản
+CREATE OR REPLACE FUNCTION forbid_edit_published() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.state IN ('published','superseded','retired') THEN RAISE EXCEPTION '% đã xuất bản, không được xóa', TG_TABLE_NAME; END IF;
+    RETURN OLD;
+  END IF;
+  IF OLD.state IN ('published','superseded','retired') THEN
+    -- chỉ cho phép chuyển trạng thái tiến (published -> superseded/retired), không đổi nội dung
+    IF NEW.state IS DISTINCT FROM OLD.state AND NEW.state IN ('superseded','retired')
+       AND to_jsonb(NEW) - 'state' = to_jsonb(OLD) - 'state' THEN RETURN NEW; END IF;
+    RAISE EXCEPTION '% đã xuất bản, không được sửa nội dung', TG_TABLE_NAME;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trg_qv_immutable BEFORE UPDATE OR DELETE ON question_versions FOR EACH ROW EXECUTE FUNCTION forbid_edit_published();
+CREATE TRIGGER trg_ev_immutable BEFORE UPDATE OR DELETE ON exam_versions FOR EACH ROW EXECUTE FUNCTION forbid_edit_published();
+
+-- ============ 8. Tự tạo đề từ tệp (EXM-18) ============
+CREATE TABLE import_jobs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind text NOT NULL CHECK (kind IN ('exam','questions')),
+  source_file_id uuid NOT NULL REFERENCES files(id),
+  document_id uuid REFERENCES documents(id),
+  created_by uuid NOT NULL REFERENCES users(id),
+  status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','parsing','needs_review','ready','committed','failed','cancelled')),
+  parser_version text,
+  settings jsonb NOT NULL DEFAULT '{}',      -- tổng điểm, thời gian, chuyên đề mặc định, nguồn và quyền sử dụng
+  stats jsonb NOT NULL DEFAULT '{}',         -- {total, matched, needs_review, error}
+  error text,
+  exam_id uuid REFERENCES exams(id),         -- đề tạo ra sau khi chốt
+  created_at timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz
+);
+ALTER TABLE exam_versions ADD CONSTRAINT fk_ev_import FOREIGN KEY (source_import_job_id) REFERENCES import_jobs(id);
+CREATE INDEX ix_import_jobs_user ON import_jobs (created_by, created_at DESC);
+
+CREATE TABLE import_items (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id uuid NOT NULL REFERENCES import_jobs(id) ON DELETE CASCADE,
+  position int NOT NULL,
+  label text,                                -- "Câu 5" như trong tệp
+  raw_blocks jsonb NOT NULL,                 -- khối văn bản, ảnh, bảng đã tách
+  draft jsonb NOT NULL,                      -- câu hỏi nháp theo định dạng question_versions
+  answer_match jsonb,                        -- {source:"answer_table"|"inline"|"solution", value, confidence}
+  confidence numeric(4,3) NOT NULL DEFAULT 0 CHECK (confidence BETWEEN 0 AND 1),
+  flags text[] NOT NULL DEFAULT '{}',        -- NO_ANSWER, HAS_IMAGE, FORMULA_UNPARSED, AMBIGUOUS_TYPE, DUPLICATE ...
+  status text NOT NULL DEFAULT 'needs_review' CHECK (status IN ('matched','needs_review','error','accepted','rejected')),
+  points numeric(6,2),
+  question_version_id uuid REFERENCES question_versions(id),  -- gắn sau khi chốt
+  reviewed_by uuid REFERENCES users(id),
+  UNIQUE (job_id, position)
+);
+CREATE INDEX ix_import_items_status ON import_items (job_id, status);
+
+-- ============ 9. Cộng đồng ============
+CREATE TABLE threads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  author_id uuid NOT NULL REFERENCES users(id),
+  scope_type text NOT NULL CHECK (scope_type IN ('lesson','course','topic','general')),   -- BR-COM-01
+  scope_id uuid,
+  title text NOT NULL,
+  status text NOT NULL DEFAULT 'visible' CHECK (status IN ('visible','hidden_pending','hidden','deleted')),
+  accepted_post_id uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_activity_at timestamptz NOT NULL DEFAULT now(),
+  CHECK ((scope_type = 'general') = (scope_id IS NULL))
+);
+CREATE INDEX ix_threads_scope ON threads (scope_type, scope_id, last_activity_at DESC) WHERE status = 'visible';
+CREATE TABLE posts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  thread_id uuid NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  parent_id uuid REFERENCES posts(id),
+  author_id uuid NOT NULL REFERENCES users(id),
+  body_md text NOT NULL CHECK (length(body_md) BETWEEN 1 AND 20000),
+  status text NOT NULL DEFAULT 'visible' CHECK (status IN ('visible','hidden_pending','hidden','deleted')),
+  depth smallint NOT NULL DEFAULT 0 CHECK (depth BETWEEN 0 AND 3),
+  vote_count int NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE threads ADD CONSTRAINT fk_thread_accepted FOREIGN KEY (accepted_post_id) REFERENCES posts(id);
+CREATE INDEX ix_posts_thread ON posts (thread_id, created_at);
+CREATE TABLE votes (
+  post_id uuid NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id),
+  PRIMARY KEY (post_id, user_id)
+);
+CREATE TABLE reports (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  post_id uuid NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  reporter_id uuid NOT NULL REFERENCES users(id),
+  reason text NOT NULL CHECK (reason IN ('ads','contact_info','wrong_content','abuse','other')),
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','resolved','dismissed')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (post_id, reporter_id)
+);
+CREATE TABLE moderation_actions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  report_id uuid REFERENCES reports(id),
+  post_id uuid REFERENCES posts(id),
+  actor_id uuid NOT NULL REFERENCES users(id),
+  action text NOT NULL CHECK (action IN ('hide','restore','warn','mute_user','pin_note')),
+  reason text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- ============ 10. Nền tảng ============
+CREATE TABLE outbox_events (                 -- ADR-04
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  type text NOT NULL,
+  aggregate_id uuid,
+  payload jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','failed')),
+  attempts int NOT NULL DEFAULT 0,
+  available_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_outbox_pending ON outbox_events (available_at) WHERE status = 'pending';
+CREATE TABLE processed_events (
+  consumer text NOT NULL,
+  event_id uuid NOT NULL,
+  processed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (consumer, event_id)
+);
+CREATE TABLE idempotency_keys (
+  key text NOT NULL,
+  scope text NOT NULL,                       -- ví dụ user_id:endpoint
+  request_hash bytea NOT NULL,
+  response_status int,
+  response_body jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (scope, key)
+);
+CREATE TABLE audit_logs (                    -- Bất biến 5; phân vùng theo tháng
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  actor_id uuid,
+  actor_ip inet,
+  action text NOT NULL,
+  object_type text NOT NULL,
+  object_id text,
+  before jsonb, after jsonb,
+  reason text,
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+CREATE TABLE audit_logs_default PARTITION OF audit_logs DEFAULT;
+CREATE TRIGGER trg_audit_append_only BEFORE UPDATE OR DELETE ON audit_logs FOR EACH ROW EXECUTE FUNCTION forbid_change();
+CREATE INDEX ix_audit_object ON audit_logs (object_type, object_id, created_at DESC);
+CREATE TABLE notifications (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type text NOT NULL,
+  payload jsonb NOT NULL DEFAULT '{}',
+  read_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_notif_user_unread ON notifications (user_id, created_at DESC) WHERE read_at IS NULL;
+CREATE TABLE settings (
+  key text PRIMARY KEY,
+  value jsonb NOT NULL,
+  updated_by uuid REFERENCES users(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Cấu hình mặc định (ngưỡng là cấu hình, không cứng trong mã)
+INSERT INTO settings (key, value) VALUES
+  ('child_consent_age', '16'),
+  ('refund_window_days', '7'),
+  ('refund_max_progress_pct', '20'),
+  ('max_video_devices', '2'),
+  ('order_ttl_minutes', '30'),
+  ('doc_daily_download_limit', '30'),
+  ('import_max_file_mb', '20'),
+  ('import_auto_accept_confidence', '0.9');
+
+COMMIT;

@@ -1,0 +1,120 @@
+# 02. Danh sách endpoint (v1)
+
+Cột **Quyền**: `public` công khai; `auth` đã đăng nhập; còn lại là vai trò (`student`, `parent`, `teacher`, `moderator`, `editor`, `finance`, `admin`). **O** = kiểm thêm quan hệ trên đối tượng (chủ sở hữu, đã ghi danh, giáo viên của khóa, phụ huynh đã liên kết). **I** = cần `Idempotency-Key`. Chi tiết quy ước ở `01-conventions.md`. Màn hình tương ứng trong ngoặc.
+
+## Định danh (M1)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `POST /auth/register` | public | Email + mật khẩu; gửi email xác thực. Học sinh dưới ngưỡng tuổi → chờ đồng ý phụ huynh (Auth) |
+| `POST /auth/verify-email` | public | Liên kết hết hạn, dùng một lần |
+| `POST /auth/login` | public | Giới hạn tốc độ; 2 lớp nếu bật |
+| `POST /auth/google` | public | OAuth |
+| `POST /auth/refresh`, `POST /auth/logout` | auth | Xoay vòng token |
+| `POST /auth/forgot-password`, `POST /auth/reset-password` | public | Không tiết lộ email có tồn tại |
+| `GET /me`, `PATCH /me` | auth | Hồ sơ (Profile) |
+| `GET /me/sessions`, `DELETE /me/sessions/:id` | auth O | Thiết bị đăng nhập |
+| `POST /me/data-export`, `POST /me/delete-request` | auth | ACC-10 |
+| `POST /family-links/invite`, `POST /family-links/accept`, `DELETE /family-links/:id` | student/parent O | Mã mời (Profile, Parent) |
+| `GET /family/children`, `GET /family/children/:id/progress`, `…/exam-results` | parent O | Chỉ liên kết `active`, theo `visibility` (Parent) |
+| `GET /admin/users`, `PATCH /admin/users/:id`, `PUT /admin/users/:id/roles` | admin | Ghi audit (UsersAudit) |
+
+## Danh mục và nội dung công khai (M2, SEO)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `GET /taxonomy` | public | Cây Cấp → Lớp → Chuyên đề → Dạng thi |
+| `GET /courses` | public | Lọc `grade`, `topic`, `exam_type`, `q`, sắp xếp; con trỏ (Courses) |
+| `GET /courses/:slug` | public | Bản đã xuất bản + mục lục + bài xem thử; dữ liệu SEO/JSON-LD (CourseDetail) |
+| `GET /documents`, `GET /documents/:slug` | public/auth | Theo `access_level` (Library) |
+| `GET /exams`, `GET /exams/:slug` | public/auth | Kho đề, lọc năm/kỳ/nguồn/dạng (Exams) |
+| `GET /search?q=` | public | Meilisearch; gợi ý, chịu lỗi gõ |
+
+## Thương mại (M3)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `GET /cart`, `PUT /cart` | auth | Chọn người thụ hưởng cho từng dòng |
+| `POST /coupons/validate` | auth | Kiểm mã trước thanh toán |
+| `POST /checkout` | auth **I** | Tạo đơn `pending` + giao dịch cổng; trả URL thanh toán (Checkout) |
+| `GET /orders`, `GET /orders/:code` | auth O | Của mình; finance/admin xem tất cả (Profile, Orders) |
+| `POST /orders/:id/cancel` | auth O | Chỉ khi `pending` |
+| `GET /payments/:orderCode/status` | auth O | Giao diện hỏi lại sau khi quay về từ cổng (PayResult); **kết quả thật chỉ do webhook quyết định** |
+| `POST /webhooks/vnpay`, `/momo`, `/payos` | chữ ký | Xem `01-conventions.md` |
+| `POST /refunds` | auth **I** | Học sinh/phụ huynh yêu cầu (BR-PAY-11) |
+| `GET /admin/refunds`, `POST /admin/refunds/:id/approve|reject` | finance | RefundsCoupons |
+| `GET|POST|PATCH /admin/coupons` | finance | |
+| `POST /admin/entitlements/grant` | finance/admin **I** | Cấp tay, bắt buộc `reason` (ADM-06) |
+| `POST /admin/orders/:id/reconcile` | finance | Khớp đơn thủ công với giao dịch cổng, ghi audit (Orders) |
+| `GET /admin/reports/revenue` | finance | Tổng hợp, xuất CSV |
+
+## Học tập (M4)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `GET /me/enrollments` | student | Khóa đã mở quyền (StudentHome) |
+| `GET /courses/:slug/content` | student O | Cây bài của phiên bản đang học; khóa nếu thiếu entitlement |
+| `POST /lessons/:id/playback` | student O | Kiểm entitlement + giới hạn thiết bị → URL video ký có hạn (Lesson) |
+| `PUT /lessons/:key/progress` | student O | Heartbeat tiến độ, gom nhóm phía client |
+| `GET /documents/:id/download` | auth O | Kiểm quyền, hạn mức tải, trả URL ký; ghi `document_downloads` |
+
+## Đề thi (M5, M6)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `POST /exams/:id/attempts` | student O **I** | Tạo lượt làm: kiểm quyền, số lần, `ends_at` do máy chủ, snapshot (ExamTake) |
+| `GET /attempts/:id` | student O | Đề đã xáo, **không** có đáp án đúng; trạng thái và giờ còn lại |
+| `PUT /attempts/:id/answers/:questionVersionId` | student O | Tự lưu, kèm `seq`; bản cũ hơn bị bỏ qua (BR-EXM-05) |
+| `POST /attempts/:id/submit` | student O **I** | Nộp; chấm tự động phần khách quan |
+| `GET /attempts/:id/result` | student O / parent O | Chỉ sau khi kết thúc; đáp án, lời giải, thống kê chuyên đề (ExamResult) |
+| `POST /attempts/:id/appeal` | student O | Phúc khảo (EXM-10) |
+| `GET /teacher/gradings`, `GET /teacher/gradings/:attemptId` | teacher O | Hàng chờ chấm tự luận (Grading) |
+| `POST /teacher/gradings/:attemptId/questions/:qv` | teacher O | Chèn `grading_records` (chỉ thêm), không ghi đè |
+| `POST /admin/exam-versions/:id/regrade` | editor/admin **I** | Chấm lại hàng loạt khi sửa đáp án (BR-EXM-13) |
+
+## Soạn nội dung (giáo viên, biên tập)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `GET|POST /teacher/courses`, `GET|PATCH /teacher/courses/:id` | teacher O/editor | Khóa của mình (TeacherHome, CourseEditor) |
+| `PUT /teacher/courses/:id/draft` | teacher O | Lưu cây chương/bài của bản nháp (kéo thả sắp xếp) |
+| `POST /teacher/courses/:id/submit-review` | teacher O | Kiểm đủ: video xử lý xong, bài kiểm tra không nháp (CourseEditor) |
+| `POST /editor/courses/:id/publish|reject` | editor/admin | Xuất bản tạo phiên bản bất biến; audit |
+| `POST /teacher/lessons`, `PATCH /teacher/lessons/:id` | teacher O | Tạo/sửa bài giảng: video, nội dung chữ, mục lục, tệp đính kèm (LessonEditor) |
+| `POST /teacher/videos/uploads` | teacher | Lấy URL tải video thẳng lên Bunny/Cloudflare; webhook báo xử lý xong |
+| `GET|POST /teacher/questions`, `PATCH /teacher/questions/:id` | teacher O/editor | Mỗi lần sửa nội dung tạo phiên bản mới (QuestionEditor) |
+| `POST /teacher/questions/preview` | teacher | Kiểm bộ chấm với đáp án mẫu; hiển thị mhchem/KaTeX |
+| `GET|POST /teacher/exams`, `PATCH /teacher/exams/:id`, `PUT /teacher/exams/:id/items` | teacher O | Dựng đề thủ công hoặc theo ma trận (ExamBuilder) |
+| `POST /teacher/exams/:id/publish-request` | teacher O | Gửi duyệt; editor/admin xuất bản |
+
+## Tài liệu và tự tạo đề từ tệp (M2, M5, M6)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `POST /files/uploads`, `POST /files/:id/complete` | teacher/editor | Xem `01-conventions.md`; quét virus (DocUpload) |
+| `POST /teacher/documents`, `PATCH /teacher/documents/:id` | teacher O | Loại `study` hoặc `exam_source`; khai nguồn/quyền sử dụng |
+| `POST /teacher/documents/:id/submit` | teacher O | Gửi duyệt |
+| `GET /admin/documents?status=pending_review`, `POST /admin/documents/:id/approve|reject|remove` | editor/admin | Kèm kết quả kiểm tự động, lý do bắt buộc; audit (AdminLibrary) |
+| `POST /import-jobs` | teacher/editor | Từ tệp đã `clean`; `kind = exam|questions`; chạy nền (DocUpload → ExamImport) |
+| `GET /import-jobs/:id` | teacher O | Trạng thái, thống kê khớp/xem lại/lỗi |
+| `GET /import-jobs/:id/items`, `GET …/items/:itemId` | teacher O | Danh sách và chi tiết từng câu (ExamImport) |
+| `PATCH /import-jobs/:id/items/:itemId` | teacher O | Sửa nháp câu, đáp án, điểm, loại; `accept` / `reject` |
+| `POST /import-jobs/:id/items/accept-matched` | teacher O | Chấp nhận mọi câu `matched` |
+| `POST /import-jobs/:id/reparse` | teacher O | Tách lại với cài đặt khác |
+| `POST /import-jobs/:id/commit` | teacher O **I** | Chốt thành đề nháp theo `03-exam-import.md` mục 7 |
+| `DELETE /import-jobs/:id` | teacher O | Hủy; chỉ khi chưa chốt |
+
+## Cộng đồng (M7)
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `GET /threads`, `GET /threads/:id` | public/auth O | Theo phạm vi; nội dung ẩn chỉ moderator và tác giả (Community, Thread) |
+| `POST /threads`, `POST /threads/:id/posts` | student/teacher O | Giới hạn tốc độ; bộ lọc thông tin liên hệ (BR-COM) |
+| `POST /posts/:id/vote`, `DELETE /posts/:id/vote` | auth O | |
+| `POST /threads/:id/accept/:postId` | tác giả/teacher O | Chọn câu trả lời |
+| `POST /posts/:id/report` | auth O | |
+| `GET /mod/reports`, `POST /mod/posts/:id/hide|restore`, `POST /mod/users/:id/mute` | moderator | Mọi hành động ghi `moderation_actions` + audit (Moderation) |
+
+## Nền tảng và quản trị
+| Method + đường dẫn | Quyền | Ghi chú |
+|---|---|---|
+| `GET /notifications`, `POST /notifications/:id/read` | auth O | |
+| `GET /admin/overview` | admin/finance | Chỉ số, sức khỏe cổng thanh toán (AdminHome) |
+| `GET /admin/audit-logs` | admin (finance: phần thanh toán) | Chỉ đọc (UsersAudit) |
+| `GET|PATCH /admin/settings` | admin | Ngưỡng tuổi, cửa sổ hoàn tiền... có lịch sử |
+| `GET /health`, `GET /ready` | nội bộ | Giám sát |
+
+## Tác vụ nền (không phải endpoint)
+`critical`: cấp entitlement sau thanh toán, tự nộp bài hết giờ. `default`: email, chỉ mục tìm kiếm, tổng hợp tiến độ. `bulk`: **tách đề từ tệp**, chấm lại hàng loạt, xuất dữ liệu. `scheduled`: đối soát, hết hạn đơn, nhắc gia hạn, dọn dữ liệu.

@@ -23,7 +23,7 @@ Phân tích → Thiết kế → Phát triển → Kiểm thử → Phát hành 
 | M2 Danh mục và nội dung | Phân loại, khóa, phiên bản, quản trị nội dung, trang công khai SEO | Trang khóa có SSR/ISR, JSON-LD, sitemap; Lighthouse/CWV đạt |
 | M3 Thương mại | Sản phẩm, giỏ, đơn, 3 cổng thanh toán, webhook idempotent, mã giảm giá, hoàn tiền, entitlement, đối soát | Toàn bộ BR-PAY có test; chạy thử sandbox từng cổng; kịch bản webhook trùng/mất/muộn đều đúng |
 | M4 Học tập | Video bảo vệ, tiến độ, tài liệu, giới hạn thiết bị | **Phát hành R1**: bán và học được khóa đầu tiên |
-| M5 Ngân hàng câu hỏi | Loại câu hỏi, công thức mhchem, bộ chấm điền số/công thức/phương trình, nhập hàng loạt | Bộ test chấm điểm phủ các trường hợp biên; kiểm duyệt bản quyền |
+| M5 Ngân hàng câu hỏi | Loại câu hỏi, công thức mhchem, bộ chấm điền số/công thức/phương trình, nhập hàng loạt, **tách đề từ tệp (bộ tách, hàng chờ xem lại)** | Bộ test chấm điểm phủ các trường hợp biên; kiểm duyệt bản quyền |
 | M6 Đề thi | Dựng đề, làm bài có giờ, tự lưu, chấm, kết quả, phúc khảo, kho đề HSG/ôn thi | **Phát hành R2**; load test nộp bài đồng thời đạt NFR |
 | M7 Cộng đồng | Hỏi đáp, kiểm duyệt, thông báo, bảng điều khiển phụ huynh | **Phát hành R3** |
 | M8 Nâng cao | Học thích ứng, ôn tập giãn cách, chứng nhận, công cụ Hóa, chia sẻ doanh thu | **Phát hành R4** |

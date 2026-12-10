@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đăng nhập và đăng ký</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div>
+  <header class="nav"><div class="page"><a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a><div class="right"><a class="btn plain sm" href="Main.dc.html">Về trang chủ</a></div></div></header>
+  <div class="page" style="padding-top:40px;padding-bottom:56px">
+    <div class="col g8" style="margin-bottom:28px"><h1 style="font-size:34px">Tài khoản</h1><p class="muted">Ba trạng thái của luồng tài khoản: đăng nhập, đăng ký, đặt lại mật khẩu.</p></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr));align-items:start;gap:28px">
+
+      <section class="card col g16" style="padding:28px" aria-label="Đăng nhập">
+        <h2 style="font-size:24px">Đăng nhập</h2>
+        <a class="btn ghost block" href="StudentHome.dc.html"><span class="ic ic-globe sm"></span>Tiếp tục với Google</a>
+        <div class="row g12"><hr class="divider"><span class="sm muted" style="white-space:nowrap">hoặc dùng email</span><hr class="divider"></div>
+        <div class="field"><label for="a1">Email</label><div class="input" id="a1">ban@email.com</div></div>
+        <div class="field"><label for="a2">Mật khẩu</label><div class="input err" id="a2">••••••••</div><span class="hint err">Email hoặc mật khẩu chưa đúng. Kiểm tra lại rồi thử tiếp.</span></div>
+        <div class="row between"><div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Ghi nhớ đăng nhập</div><a class="sm" href="Auth.dc.html">Quên mật khẩu?</a></div>
+        <a class="btn lg block" href="StudentHome.dc.html">Đăng nhập</a>
+        <p class="sm muted" style="text-align:center">Chưa có tài khoản? <a href="Auth.dc.html">Đăng ký</a></p>
+      </section>
+
+      <section class="card col g16" style="padding:28px" aria-label="Đăng ký">
+        <h2 style="font-size:24px">Tạo tài khoản</h2>
+        <div class="col g8"><b class="sm">Bạn là</b>
+          <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><span class="chip on" style="justify-content:center;height:40px">Học sinh</span><span class="chip" style="justify-content:center;height:40px">Phụ huynh</span><span class="chip" style="justify-content:center;height:40px">Giáo viên</span></div></div>
+        <div class="field"><label for="b1">Họ tên</label><div class="input" id="b1">Nguyễn Văn An</div></div>
+        <div class="field"><label for="b2">Ngày sinh</label><div class="input" id="b2">12/05/2012</div></div>
+        <div class="callout c-info sm"><span class="ic ic-shield sm"></span><span>Học sinh dưới độ tuổi quy định cần phụ huynh đồng ý. Nhập email của phụ huynh, hệ thống gửi liên kết xác nhận.</span></div>
+        <div class="field"><label for="b3">Email phụ huynh</label><div class="input foc" id="b3">phuhuynh@email.com</div></div>
+        <div class="field"><label for="b4">Mật khẩu</label><div class="input" id="b4">••••••••••</div><span class="hint">Tối thiểu 10 ký tự.</span></div>
+        <div class="check"><i class="on"><span class="ic ic-check sm"></span></i><span>Tôi đồng ý với <a href="Main.dc.html">Điều khoản</a> và <a href="Main.dc.html">Chính sách bảo mật</a></span></div>
+        <a class="btn lg block" href="Auth.dc.html">Tạo tài khoản</a>
+      </section>
+
+      <section class="card col g16" style="padding:28px" aria-label="Quên mật khẩu">
+        <h2 style="font-size:24px">Đặt lại mật khẩu</h2>
+        <p class="muted">Nhập email đã đăng ký. Chúng tôi gửi liên kết đặt lại, dùng được một lần và hết hạn sau ít phút.</p>
+        <div class="field"><label for="c1">Email</label><div class="input" id="c1">ban@email.com</div></div>
+        <a class="btn lg block" href="Auth.dc.html">Gửi liên kết</a>
+        <div class="callout c-ok sm"><span class="ic ic-check sm"></span><span>Nếu email có trong hệ thống, liên kết đã được gửi. Kiểm tra cả thư mục thư rác.</span></div>
+        <hr class="divider">
+        <h3>Xác minh email</h3>
+        <div class="callout c-warn sm"><span class="ic ic-alert sm"></span><span>Tài khoản chưa xác minh email. Một số tính năng như mua khóa và hỏi đáp sẽ mở sau khi xác minh.</span></div>
+        <a class="btn ghost block" href="Auth.dc.html">Gửi lại email xác minh</a>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

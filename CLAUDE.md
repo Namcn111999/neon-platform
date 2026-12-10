@@ -2,7 +2,7 @@
 
 ## Đầu phiên
 1. Đọc `README.md`, `docs/DECISIONS.md`, `docs/STATUS.md`.
-2. Với việc thiết kế hoặc code, đọc thêm tài liệu liên quan trong `docs/01-analysis` và `docs/02-architecture`.
+2. Với việc thiết kế hoặc code, đọc thêm tài liệu liên quan trong `docs/01-analysis`, `docs/02-architecture`, `docs/04-api`, và `design/` (giao diện), `db/schema.sql` (dữ liệu).
 3. Tóm tắt ngắn cho người dùng: đang ở đâu, việc tiếp theo, mục nào chờ chốt. Không tự quyết mục "Chờ chốt".
 
 ## Cuối phiên
@@ -20,6 +20,7 @@ Phân tích → Thiết kế → Phát triển → Kiểm thử → Phát hành.
 - Không bao giờ tin trình duyệt cho giá, quyền, giờ làm bài, đáp án đúng.
 - Kiểm tra quyền ở backend cho mọi API (mặc định từ chối). Mỗi API mới phải có test quyền.
 - Bí mật chỉ ở biến môi trường, cung cấp `.env.example`; không commit bí mật.
+- Mọi thay đổi `db/schema.sql` phải chạy lại và qua `db/tests/invariants.sql`; bất biến mới thêm test mới.
 - Migration tương thích ngược (expand/contract). Thêm chỉ mục kèm lý do và truy vấn mục tiêu.
 - Không điền dữ liệu giả vào nội dung công khai (tên giáo viên, số liệu, đánh giá).
 - Chi tiết kỹ thuật của cổng thanh toán phải đối chiếu **tài liệu chính thức tại thời điểm tích hợp**, không dựa trí nhớ.

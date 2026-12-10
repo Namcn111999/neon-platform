@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giỏ hàng và thanh toán</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div>
+  <header class="nav"><div class="page"><a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a><div class="right"><span class="row g8 sm muted"><span class="ic ic-lock sm"></span>Thanh toán bảo mật</span></div></div></header>
+  <div class="page" style="padding-top:32px;padding-bottom:56px">
+    <div class="row g16 wrap sm" style="margin-bottom:24px"><span class="row g8 b"><span class="avatar sm" style="background:var(--brand);color:#fff">1</span>Giỏ hàng</span><span class="muted">→</span><span class="row g8 b" style="color:var(--brand-dark)"><span class="avatar sm" style="background:var(--brand);color:#fff">2</span>Thanh toán</span><span class="muted">→</span><span class="row g8 muted"><span class="avatar sm">3</span>Xác nhận</span></div>
+    <div class="two" style="gap:32px">
+      <div class="l col g24" style="flex:1 1 620px">
+        <section class="card col g16" aria-label="Sản phẩm">
+          <h2 style="font-size:22px">Giỏ hàng (2 sản phẩm)</h2>
+          <div class="row g16 top"><div class="tile sq t-inorg" style="width:84px;flex:none"><span class="s" style="font-size:40px;right:10px;top:12px">Na</span></div><div class="col g4 grow"><b>Kim loại kiềm và hợp chất</b><span class="sm muted">Khóa học · truy cập 12 tháng</span><a class="sm" href="Checkout.dc.html">Xóa</a></div><div class="price">1.190.000đ</div></div>
+          <hr class="divider">
+          <div class="row g16 top"><div class="tile sq t-org" style="width:84px;flex:none"><span class="s" style="font-size:40px;right:10px;top:12px">C</span></div><div class="col g4 grow"><b>Sổ tay hóa hữu cơ 11 và 12</b><span class="sm muted">Tài liệu PDF</span><a class="sm" href="Checkout.dc.html">Xóa</a></div><div class="price">49.000đ</div></div>
+        </section>
+
+        <section class="card col g16" aria-label="Người học">
+          <h2 style="font-size:22px">Ai sẽ học?</h2>
+          <div class="col g8"><button class="{{meCls}}" onClick="{{pickMe}}" style="text-align:left;font:inherit;cursor:pointer"><span class="check" style="pointer-events:none"><i class="{{meDot}}"></i><span><b>Cho tôi</b><br><span class="sm muted">Khóa được thêm vào tài khoản của bạn</span></span></span></button>
+          <button class="{{childCls}}" onClick="{{pickChild}}" style="text-align:left;font:inherit;cursor:pointer"><span class="check" style="pointer-events:none"><i class="{{childDot}}"></i><span><b>Cho con: Nguyễn Văn An</b><br><span class="sm muted">Khóa được thêm vào tài khoản của con, bạn là người thanh toán</span></span></span></button></div>
+        </section>
+
+        <section class="card col g16" aria-label="Phương thức thanh toán">
+          <h2 style="font-size:22px">Phương thức thanh toán</h2>
+          <sc-for list="{{methods}}" as="m" hint-placeholder-count="3"><button class="{{m.cls}}" onClick="{{m.pick}}" style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="check" style="pointer-events:none"><i class="{{m.dot}}"></i><span class="grow"><b>{{m.name}}</b><br><span class="sm muted">{{m.note}}</span></span></span></button></sc-for>
+        </section>
+      </div>
+
+      <aside class="r col g16" style="flex:0 1 400px;min-width:300px" aria-label="Tóm tắt đơn">
+        <div class="card col g16">
+          <h2 style="font-size:22px">Tóm tắt đơn hàng</h2>
+          <div class="row between"><span>Tạm tính</span><b class="num">1.239.000đ</b></div>
+          <div class="row between"><span class="row g8">Mã GIAM100 <span class="badge b-ok">Đã áp dụng</span></span><b class="num" style="color:var(--ok)">-100.000đ</b></div>
+          <div class="field"><label for="cp2">Mã giảm giá khác</label><div class="row g8"><div class="input" id="cp2">Nhập mã</div><span class="btn ghost">Áp dụng</span></div></div>
+          <hr class="divider">
+          <div class="row between" style="align-items:baseline"><span class="b">Tổng thanh toán</span><span class="price" style="font-size:28px">1.139.000đ</span></div>
+          <sc-if value="{{forChild}}" hint-placeholder-val="{{ true }}"><div class="callout c-brand sm"><span class="ic ic-user sm"></span><span>Quyền học được cấp cho tài khoản của con sau khi thanh toán được xác nhận.</span></div></sc-if>
+          <a class="btn lg block" href="PayResult.dc.html">Thanh toán qua {{methodName}}</a>
+          <p class="xs muted">Giá được chốt tại thời điểm tạo đơn. Đơn giữ trong 30 phút. Quyền truy cập chỉ được cấp khi cổng thanh toán xác nhận thành công.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { child:false, method:'vnpay' }; }
+  renderVals(){
+    const s=this.state;
+    const M=[{id:'vnpay',name:'VNPay',note:'Thẻ nội địa, thẻ quốc tế hoặc quét QR trên cổng VNPay'},{id:'momo',name:'Ví MoMo',note:'Mở ứng dụng MoMo để xác nhận thanh toán'},{id:'vietqr',name:'Chuyển khoản VietQR (PayOS)',note:'Quét mã QR bằng ứng dụng ngân hàng, xác nhận tự động'}];
+    const on = 'card flat hl', off = 'card flat';
+    return {
+      forChild: s.child,
+      meCls: s.child ? off : on, meDot: s.child ? 'rad' : 'rad on', pickMe: ()=>this.setState({child:false}),
+      childCls: s.child ? on : off, childDot: s.child ? 'rad on' : 'rad', pickChild: ()=>this.setState({child:true}),
+      methods: M.map(m=>({ name:m.name, note:m.note, cls: s.method===m.id ? on : off, dot: s.method===m.id ? 'rad on' : 'rad', pick: ()=>this.setState({method:m.id}) })),
+      methodName: (M.find(m=>m.id===s.method)||M[0]).name
+    };
+  }
+}
+</script>
+</body>
+</html>

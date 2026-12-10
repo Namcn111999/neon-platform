@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Làm bài thi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div>
+  <header class="nav"><div class="page" style="max-width:1440px;min-height:64px">
+    <b style="font:600 17px var(--head)">Đề HSG tỉnh Hóa 9, năm 2025</b><span class="badge b-brand">Thi thử</span>
+    <div class="right"><span class="row g8 sm" style="color:var(--ok)"><span class="ic ic-check sm"></span>Đã lưu lúc 14:02:18</span><div class="row g8" style="border:1.5px solid var(--ink);border-radius:10px;padding:6px 14px"><span class="ic ic-clock"></span><span class="timer">52:14</span></div><a class="btn" href="ExamResult.dc.html">Nộp bài</a></div>
+  </div></header>
+
+  <div class="page two" style="max-width:1440px;padding-top:24px;padding-bottom:48px;gap:28px">
+    <main class="l col g16" style="flex:1 1 760px">
+      <div class="card col g16" style="padding:28px">
+        <div class="row between wrap"><div class="row g12"><b style="font:700 22px var(--head)">Câu 3</b><span class="badge b-mute">1,0 điểm</span><span class="badge b-info">Một đáp án</span></div><button class="{{flagCls}}" onClick="{{toggleFlag}}" style="font:inherit;cursor:pointer"><span class="ic ic-flag sm"></span>{{flagLabel}}</button></div>
+        <p style="font-size:17px;max-width:70ch">Cho 5,6 gam sắt phản ứng hoàn toàn với dung dịch CuSO₄ dư. Phương trình phản ứng và khối lượng đồng sinh ra là:</p>
+        <span class="chem" style="align-self:flex-start">Fe + CuSO₄ → FeSO₄ + Cu</span>
+        <div class="col g12"><sc-for list="{{options}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}" style="font:inherit;text-align:left;cursor:pointer;width:100%"><span class="k">{{o.key}}</span><span style="padding-top:3px">{{o.text}}</span></button></sc-for></div>
+        <div class="callout c-info sm"><span class="ic ic-shield sm"></span><span>Đáp án đúng và lời giải chỉ hiển thị sau khi nộp bài, ở chế độ thi thử.</span></div>
+      </div>
+
+      <div class="card col g12" style="padding:24px"><div class="row g12"><b style="font:700 18px var(--head)">Ví dụ các dạng câu trả lời khác</b></div>
+        <div class="field"><label>Điền số có đơn vị (câu 7)</label><div class="row g8"><div class="input mono" style="max-width:200px">6,4</div><div class="input" style="max-width:120px">gam<span class="ic ic-chev sm" style="margin-left:auto;transform:rotate(90deg)"></span></div></div><span class="hint">Chấp nhận sai số theo cấu hình của câu hỏi, và quy đổi đơn vị tương đương.</span></div>
+        <div class="field"><label>Viết và cân bằng phương trình (câu 9)</label><div class="input mono">2Na + 2H2O -> 2NaOH + H2</div><div class="row g8"><span class="chem">2Na + 2H₂O → 2NaOH + H₂</span><span class="hint">Xem trước công thức</span></div></div>
+        <div class="field"><label>Tự luận (câu 12)</label><div class="input ta" style="color:var(--soft)">Trình bày lời giải. Có thể chèn công thức và tải ảnh bài làm.</div></div>
+      </div>
+
+      <div class="row between"><a class="btn ghost" href="ExamTake.dc.html">← Câu trước</a><a class="btn" href="ExamTake.dc.html">Câu sau →</a></div>
+    </main>
+
+    <aside class="r col g16" style="flex:0 1 330px;min-width:280px">
+      <div class="card col g12"><div class="row between"><h3>Danh sách câu</h3><span class="sm muted">7/12 đã làm</span></div>
+        <div class="qnav"><b class="done">1</b><b class="done">2</b><b class="cur">3</b><b class="flag">4</b><b class="done">5</b><b class="done">6</b><b>7</b><b class="done">8</b><b>9</b><b class="done">10</b><b>11</b><b>12</b></div>
+        <div class="row wrap g16 xs muted"><span class="row g8"><i style="width:14px;height:14px;border-radius:4px;background:var(--brand-tint);border:1.5px solid var(--brand);display:inline-block"></i>Đã làm</span><span class="row g8"><i style="width:14px;height:14px;border-radius:4px;background:var(--warn-tint);border:1.5px solid var(--warn);display:inline-block"></i>Đánh dấu</span><span class="row g8"><i style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line-strong);display:inline-block"></i>Chưa làm</span></div>
+        <a class="btn block" href="ExamResult.dc.html">Nộp bài</a></div>
+      <div class="card col g8 sm"><b>Lưu ý</b><span class="row g8 top"><span class="ic ic-clock sm" style="margin-top:3px"></span>Giờ làm bài tính theo máy chủ, hết giờ hệ thống tự nộp.</span><span class="row g8 top"><span class="ic ic-refresh sm" style="margin-top:3px"></span>Đáp án tự lưu. Mất mạng vẫn làm tiếp, khi có mạng lại sẽ đồng bộ.</span><span class="row g8 top"><span class="ic ic-phone sm" style="margin-top:3px"></span>Mở bài ở thiết bị khác sẽ tiếp tục đúng lượt này.</span></div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel:'B', flag:false }; }
+  renderVals(){
+    const s=this.state;
+    const O=[['A','Fe + CuSO₄ → FeSO₄ + Cu; thu được 3,2 gam Cu'],['B','Fe + CuSO₄ → FeSO₄ + Cu; thu được 6,4 gam Cu'],['C','2Fe + 3CuSO₄ → Fe₂(SO₄)₃ + 3Cu; thu được 9,6 gam Cu'],['D','Fe + CuSO₄ → FeSO₄ + Cu; thu được 12,8 gam Cu']];
+    return {
+      options: O.map(([k,t])=>({ key:k, text:t, cls: s.sel===k ? 'opt sel' : 'opt', pick: ()=>this.setState({sel:k}) })),
+      flagCls: s.flag ? 'chip on' : 'chip', flagLabel: s.flag ? 'Đã đánh dấu' : 'Đánh dấu xem lại', toggleFlag: ()=>this.setState({flag:!s.flag})
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -173,7 +173,7 @@ sequenceDiagram
 |---|---|---|
 | `critical` | Cấp entitlement sau thanh toán, tự nộp bài hết giờ | Ưu tiên cao, worker riêng |
 | `default` | Email giao dịch, chỉ mục tìm kiếm, cập nhật tiến độ tổng hợp | Thử lại có backoff |
-| `bulk` | Chấm lại hàng loạt, nhập câu hỏi, báo cáo, xuất dữ liệu | Giới hạn tốc độ để không ảnh hưởng tải chính |
+| `bulk` | **Tách đề từ tệp** (cần LibreOffice/OCR trong container worker riêng), chấm lại hàng loạt, nhập câu hỏi, báo cáo, xuất dữ liệu | Giới hạn tốc độ để không ảnh hưởng tải chính |
 | `scheduled` | Đối soát, hết hạn đơn pending, nhắc gia hạn, dọn dữ liệu tạm | Cron có khóa chống chạy trùng |
 Tách hàng đợi để tác vụ nặng không chặn tác vụ sống còn.
 
@@ -215,3 +215,5 @@ Edge (WAF, rate limit) → ứng dụng (xác thực, guard, policy, kiểm đ�
 | ADR-09 | Meilisearch cho tìm kiếm | Tiếng Việt, chịu lỗi gõ, dễ vận hành | Thêm một dịch vụ để đồng bộ |
 | ADR-10 | Entitlement tách khỏi đơn hàng | Cấp tay, tặng, hoàn tiền, hạn sử dụng linh hoạt | Thêm một khái niệm cần giải thích |
 | ADR-11 | Cookie HttpOnly + token xoay vòng, cùng tên miền gốc | Giảm rủi ro XSS đánh cắp token | Cần cấu hình CORS/cookie cẩn thận |
+| ADR-12 | Đề tạo từ tệp luôn là nháp, người duyệt chốt | Đáp án sai gây hại trực tiếp; tách tệp không thể hoàn hảo | Thêm bước xem lại; bù bằng hàng chờ có độ tin cậy và cờ |
+| ADR-13 | Xử lý tệp (đề, OCR) ở worker biệt lập, không chạy trong API | Tệp không tin cậy, tốn CPU/RAM, rủi ro bảo mật | Thêm một image và hàng đợi riêng |

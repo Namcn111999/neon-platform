@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang chủ</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div>
+  <header class="nav"><div class="page">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <nav aria-label="Chính"><a href="Courses.dc.html">Khóa học</a><a href="Library.dc.html">Thư viện</a><a href="Exams.dc.html">Đề thi</a><a href="Community.dc.html">Cộng đồng</a><a href="Main.dc.html">Kiến thức</a></nav>
+    <div class="right"><div class="searchbox"><span class="ic ic-search sm"></span>Tìm khóa, đề, tài liệu</div><a class="btn ghost sm" href="Auth.dc.html">Đăng nhập</a><a class="btn sm" href="Auth.dc.html">Đăng ký</a></div>
+  </div></header>
+
+  <section class="section" style="padding-top:64px"><div class="page two" style="gap:48px;align-items:center">
+    <div class="l col g24" style="flex:1 1 520px">
+      <h1 style="font-size:52px;max-width:15ch">Học Hóa từ hiện tượng, luyện đề đến nơi đến chốn.</h1>
+      <p class="muted" style="font-size:18px;max-width:52ch">Khóa video, tài liệu, đề học sinh giỏi và ôn thi, cùng hỏi đáp với giáo viên, gom trong một nơi. Phụ huynh theo dõi được tiến độ của con.</p>
+      <div class="row wrap"><a class="btn lg" href="Courses.dc.html">Xem khóa học<span class="ic ic-arrow"></span></a><a class="btn lg ghost" href="Exams.dc.html">Làm thử một đề</a></div>
+      <div class="row wrap g24 sm muted"><span class="row g8"><span class="ic ic-play sm"></span>Xem thử bài đầu miễn phí</span><span class="row g8"><span class="ic ic-shield sm"></span>Thanh toán VNPay, MoMo, VietQR</span></div>
+    </div>
+    <div class="r hero-ph" style="flex:1 1 400px;max-width:520px">
+      <div class="row g16" style="align-items:center">
+        <svg width="132" height="166" viewBox="0 0 240 300" role="img" aria-label="Bình nón chứa dung dịch đổi màu theo pH">
+          <defs><clipPath id="fl"><path d="M92 16H148V30H142V96L204 246Q214 272 192 278H48Q26 272 36 246L98 96V30H92Z"/></clipPath></defs>
+          <g clip-path="url(#fl)"><rect x="0" y="150" width="240" height="160" fill="{{liquid}}"/></g>
+          <path d="M92 16H148V30H142V96L204 246Q214 272 192 278H48Q26 272 36 246L98 96V30H92Z" fill="none" stroke="#0F2B2E" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+        <div class="col g4"><div class="mono" style="font-size:40px;font-weight:500;line-height:1">pH {{phText}}</div><div class="b">{{phState}}</div><div class="sm muted">Chọn một mức pH để xem màu chất chỉ thị</div></div>
+      </div>
+      <div class="ph-scale" style="margin:20px 0 14px"></div>
+      <div class="row wrap g8"><sc-for list="{{phs}}" as="p" hint-placeholder-count="5"><button class="{{p.cls}}" onClick="{{p.pick}}" style="cursor:pointer;font-family:var(--mono)">{{p.label}}</button></sc-for></div>
+    </div>
+  </div></section>
+
+  <section class="section" style="background:#fff;border-block:1px solid var(--line)"><div class="page col g24">
+    <div class="row between wrap"><div class="col g4"><h2>Chương trình theo từng cấp</h2><p class="muted">Mỗi cấp có lộ trình khóa học, tài liệu và đề thi riêng.</p></div><a class="btn ghost" href="Courses.dc.html">Tất cả khóa học</a></div>
+    <div class="grid g-auto-l">
+      <a class="card" href="Courses.dc.html" style="text-decoration:none;color:inherit"><div class="mono" style="font-size:30px;color:var(--t-general)">H<sub>2</sub>O</div><h3 style="margin-top:12px">THCS</h3><p class="muted" style="margin-top:6px">Chất, hiện tượng, phản ứng hóa học và cách viết phương trình.</p></a>
+      <a class="card" href="Courses.dc.html" style="text-decoration:none;color:inherit"><div class="mono" style="font-size:30px;color:var(--t-org)">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></div><h3 style="margin-top:12px">THPT</h3><p class="muted" style="margin-top:6px">Cấu tạo nguyên tử, liên kết, oxi hóa khử, cân bằng, hóa hữu cơ.</p></a>
+      <a class="card" href="Exams.dc.html" style="text-decoration:none;color:inherit"><div class="mono" style="font-size:30px;color:var(--t-hsg)">KMnO<sub>4</sub></div><h3 style="margin-top:12px">Học sinh giỏi và ôn thi</h3><p class="muted" style="margin-top:6px">Kho đề theo năm và kỳ thi, có chấm điểm và lời giải chi tiết.</p></a>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="page col g24">
+    <div class="row between wrap"><div class="col g4"><h2>Khóa học nổi bật</h2><p class="muted">Bài đầu mỗi khóa xem thử miễn phí.</p></div><div class="row wrap g8"><span class="chip on">Tất cả</span><span class="chip">THCS</span><span class="chip">THPT</span><span class="chip">Học sinh giỏi</span></div></div>
+    <div class="grid g-auto-l">
+      <a class="card pad0 course" href="CourseDetail.dc.html" style="text-decoration:none;color:inherit"><div class="tile t-general"><span class="z">1</span><span class="s">H</span><span class="f">H₂ + O₂ → H₂O</span></div><div class="body"><div class="row g8"><span class="badge b-brand">THCS</span><span class="badge b-mute">Video + bài tập</span></div><h3>Chất và phản ứng hóa học</h3><p class="muted sm">Giáo viên A · 42 bài học</p><div class="row between"><span class="price">890.000đ</span><span class="sm muted">Còn truy cập trọn đời</span></div></div></a>
+      <a class="card pad0 course" href="CourseDetail.dc.html" style="text-decoration:none;color:inherit"><div class="tile t-inorg"><span class="z">11</span><span class="s">Na</span><span class="f">2Na + 2H₂O → 2NaOH + H₂</span></div><div class="body"><div class="row g8"><span class="badge b-brand">THPT</span><span class="badge b-mute">Hóa vô cơ</span></div><h3>Kim loại kiềm và hợp chất</h3><p class="muted sm">Giáo viên B · 36 bài học</p><div class="row between"><span class="price">1.190.000đ<s>1.490.000đ</s></span></div></div></a>
+      <a class="card pad0 course" href="CourseDetail.dc.html" style="text-decoration:none;color:inherit"><div class="tile t-hsg"><span class="z">26</span><span class="s">Fe</span><span class="f">Fe + CuSO₄ → FeSO₄ + Cu</span></div><div class="body"><div class="row g8"><span class="badge b-err">HSG</span><span class="badge b-mute">Luyện đề</span></div><h3>Bồi dưỡng học sinh giỏi: Hóa vô cơ</h3><p class="muted sm">Giáo viên C · 28 bài học · 12 đề</p><div class="row between"><span class="price">1.690.000đ</span></div></div></a>
+    </div>
+  </div></section>
+
+  <section class="section" style="background:#fff;border-block:1px solid var(--line)"><div class="page two" style="gap:48px">
+    <div class="l col g16" style="flex:1 1 420px"><h2>Luyện đề học sinh giỏi và ôn thi</h2><p class="muted" style="max-width:48ch">Làm bài có giờ như thi thật, chấm tự động phần khách quan, chữa chi tiết từng câu và thống kê theo chuyên đề để biết nên ôn gì tiếp.</p><a class="btn" href="Exams.dc.html" style="align-self:flex-start">Vào kho đề</a></div>
+    <div class="r card pad0" style="flex:1 1 480px;max-width:640px">
+      <table class="tbl"><tbody>
+        <tr><td><div class="b">Đề HSG tỉnh, Hóa 9</div><div class="sm muted">90 phút · 12 câu</div></td><td class="r"><span class="badge b-ok">Miễn phí</span></td></tr>
+        <tr><td><div class="b">Ôn thi tốt nghiệp: Đề tổng hợp 03</div><div class="sm muted">50 phút · 40 câu</div></td><td class="r"><span class="badge b-brand">Gói đề</span></td></tr>
+        <tr><td><div class="b">Chuyên đề: Cân bằng hóa học</div><div class="sm muted">45 phút · 20 câu</div></td><td class="r"><span class="badge b-brand">Gói đề</span></td></tr>
+      </tbody></table>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="page col g24"><h2>Học có hệ thống, hỏi có người trả lời</h2>
+    <div class="grid g-auto">
+      <div class="card flat col g8"><span class="ic ic-flask lg" style="color:var(--brand)"></span><h3>Công thức chuẩn</h3><p class="muted sm">Phương trình và công thức hiển thị đúng chỉ số trên, chỉ số dưới, điều kiện phản ứng.</p></div>
+      <div class="card flat col g8"><span class="ic ic-check lg" style="color:var(--brand)"></span><h3>Chấm và chữa chi tiết</h3><p class="muted sm">Chấm cả đáp án số có đơn vị, công thức và phương trình, kèm lời giải từng bước.</p></div>
+      <div class="card flat col g8"><span class="ic ic-chat lg" style="color:var(--brand)"></span><h3>Hỏi đáp theo bài</h3><p class="muted sm">Đặt câu hỏi ngay dưới bài học, giáo viên và trợ giảng trả lời.</p></div>
+      <div class="card flat col g8"><span class="ic ic-chart lg" style="color:var(--brand)"></span><h3>Phụ huynh theo dõi</h3><p class="muted sm">Xem tiến độ học và kết quả đề thi của con, mua khóa cho con.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section" style="padding-top:0"><div class="page"><div class="card row between wrap g24" style="background:var(--brand);border-color:var(--brand);color:#fff;padding:32px 36px"><div class="col g4"><h2 style="color:#fff">Bắt đầu với bài học thử miễn phí</h2><p style="color:#D6ECE7">Tạo tài khoản trong một phút, chưa cần thanh toán.</p></div><a class="btn lg" href="Auth.dc.html" style="background:#fff;color:var(--brand-dark);border-color:#fff">Tạo tài khoản</a></div></div></section>
+
+  <footer class="footer"><div class="page row between wrap top g32"><div class="col g8" style="max-width:340px"><div class="logo" style="color:#fff"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></div><p class="sm">Nền tảng học Hóa học trực tuyến.</p></div><div class="row g32 wrap top sm"><div class="col g8"><b style="color:#fff">Học tập</b><a href="Courses.dc.html">Khóa học</a><a href="Library.dc.html">Thư viện</a><a href="Exams.dc.html">Đề thi</a></div><div class="col g8"><b style="color:#fff">Hỗ trợ</b><a href="Main.dc.html">Chính sách hoàn tiền</a><a href="Main.dc.html">Điều khoản</a><a href="Main.dc.html">Bảo mật</a></div></div></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2860}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { ph: 7 }; }
+  colorAt(ph){
+    const S=[[0,[200,30,58]],[2,[232,69,44]],[4,[242,153,58]],[5.5,[244,208,63]],[7,[63,174,90]],[8.5,[29,161,168]],[10,[47,91,217]],[12,[91,63,209]],[14,[106,31,168]]];
+    for(let i=1;i<S.length;i++){ if(ph<=S[i][0]){ const a=S[i-1],b=S[i],t=(ph-a[0])/(b[0]-a[0]); return 'rgb('+a[1].map((c,j)=>Math.round(c+(b[1][j]-c)*t)).join(',')+')'; } }
+    return 'rgb(106,31,168)';
+  }
+  renderVals(){
+    const ph=this.state.ph;
+    return {
+      liquid: this.colorAt(ph),
+      phText: ph.toFixed(1).replace('.',','),
+      phState: ph<7 ? 'Môi trường axit' : (ph>7 ? 'Môi trường bazơ' : 'Môi trường trung tính'),
+      phs: [1,4,7,10,13].map(v=>({ label:'pH '+v, cls: v===ph ? 'chip on' : 'chip', pick: ()=>this.setState({ph:v}) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

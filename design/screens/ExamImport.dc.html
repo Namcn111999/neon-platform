@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tự tạo đề thi từ file</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng giáo viên">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="TeacherHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="CourseEditor.dc.html"><span class="ic ic-book"></span>Khóa học</a>
+    <a class="it" href="QuestionEditor.dc.html"><span class="ic ic-edit"></span>Ngân hàng câu hỏi</a>
+    <a class="it" href="ExamBuilder.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it" href="Grading.dc.html"><span class="ic ic-check"></span>Chấm bài</a>
+    <a class="it" href="LessonEditor.dc.html"><span class="ic ic-video"></span>Bài giảng</a>
+    <a class="it on" href="DocUpload.dc.html"><span class="ic ic-file"></span>Tài liệu</a>
+    <div class="me"><span class="avatar">GI</span><div class="col g4"><b class="sm">Giáo viên A</b><span class="xs muted">Giáo viên</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><a class="sm" href="DocUpload.dc.html">← Tải tài liệu</a><h1 style="font-size:28px">Tự tạo đề thi từ file</h1><span class="sm muted">De-thu-vao-10-so-2.docx · hệ thống đã tách 20 câu</span></div><div class="row g8"><a class="btn ghost" href="ExamImport.dc.html">Tách lại</a><a class="btn" href="ExamBuilder.dc.html">Tạo đề nháp</a></div></div>
+    <div class="row g16 wrap" style="margin-bottom:16px">
+      <div class="card col g4 grow"><span class="sm muted">Đã khớp đủ</span><b class="num" style="font-size:26px">15 / 20</b></div>
+      <div class="card col g4 grow"><span class="sm muted">Cần xem lại</span><b class="num" style="font-size:26px">4</b></div>
+      <div class="card col g4 grow"><span class="sm muted">Lỗi cần sửa</span><b class="num" style="font-size:26px">1</b></div>
+      <div class="card col g4 grow"><span class="sm muted">Tổng điểm</span><b class="num" style="font-size:26px">10,0</b></div></div>
+    <div class="two">
+      <div class="l col g16" style="flex:0 1 420px;min-width:300px"><div class="card pad0" style="padding:0 16px">
+        <sc-for list="{{items}}" as="q"><button onClick="{{q.pick}}" style="{{q.style}}"><b class="num">{{q.n}}</b><span class="grow">{{q.t}}</span><span class="{{q.cls}}">{{q.label}}</span></button></sc-for></div></div>
+      <div class="r col g16" style="flex:1 1 560px">
+        <div class="card col g16"><div class="row between"><h3>{{cur.n}}</h3><span class="badge b-brand">{{cur.k}}</span></div>
+          <div class="col g8"><span class="sm muted">Từ file gốc</span><div class="input ta" style="background:var(--bg)">{{cur.t}}</div></div>
+          <div class="col g8"><span class="sm muted">Hệ thống nhận diện</span><div class="input ta">{{cur.t}}</div></div>
+          <div class="row g8 wrap"><span class="badge b-brand">Công thức: đã chuyển</span><span class="badge b-brand">Loại: {{cur.k}}</span></div>
+          <div class="card flat col g8" style="background:var(--brand-tint)"><b class="sm">Đáp án và lời giải</b><span class="sm">{{cur.a}}</span></div>
+          <div class="row g8 end"><a class="btn ghost" href="QuestionEditor.dc.html">Sửa trong trình soạn</a><a class="btn" href="ExamImport.dc.html">Chấp nhận câu này</a></div></div>
+        <div class="card col g8"><h3>Cách hệ thống khớp</h3><p class="sm muted">Đọc thứ tự câu, tách lựa chọn A B C D, nhận diện công thức, rồi tìm bảng đáp án hoặc lời giải ở cuối file để gắn vào đúng câu. Câu nào chưa chắc sẽ được đánh dấu để bạn xem lại. Đề chỉ xuất bản khi mọi câu đã được xác nhận.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+const Q=[{"n": "Câu 1", "t": "Cân bằng: Fe + O₂ → Fe₃O₄", "k": "Phương trình", "s": "ok", "a": "Đáp án: 3Fe + 2O₂ → Fe₃O₄"}, {"n": "Câu 2", "t": "Tính khối lượng FeCl₂ khi cho 5,6 g Fe tác dụng HCl dư", "k": "Số kèm đơn vị", "s": "ok", "a": "Đáp án: 12,7 g"}, {"n": "Câu 3", "t": "Chất nào sau đây là axit mạnh?", "k": "Trắc nghiệm", "s": "warn", "a": "Chưa tìm thấy đáp án, cần chọn"}, {"n": "Câu 4", "t": "Nhận biết 4 chất rắn màu trắng", "k": "Tự luận", "s": "warn", "a": "Thang chấm trống, cần bổ sung"}, {"n": "Câu 5", "t": "Hình vẽ thí nghiệm điều chế khí", "k": "Trắc nghiệm", "s": "err", "a": "Có hình, cần kiểm tra lại"}];
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={sel:2}; }
+  renderVals(){ const L={ok:'Đã khớp',warn:'Xem lại',err:'Lỗi'}, C={ok:'b-ok',warn:'b-warn',err:'b-err'};
+    return { cur:Q[this.state.sel], items:Q.map((q,i)=>({n:q.n,t:q.t,label:L[q.s],cls:'badge '+C[q.s],style:'font:inherit;text-align:left;width:100%;border:0;cursor:pointer;padding:14px 8px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;background:'+(i===this.state.sel?'var(--brand-tint)':'transparent'),pick:()=>this.setState({sel:i})})) }; } }
+</script>
+</body>
+</html>

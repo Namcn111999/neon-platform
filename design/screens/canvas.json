@@ -1,0 +1,377 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T10:00:00Z"
+ },
+ "title": "Thiết kế giao diện nền tảng học Hóa",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Brand.dc.html": {
+   "x": 0,
+   "y": 320,
+   "w": 1440,
+   "h": 900,
+   "title": "Thương hiệu Neon",
+   "expand": "fill"
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 1640,
+   "w": 1440,
+   "h": 2860,
+   "title": "Trang chủ",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Courses.dc.html": {
+   "x": 1520,
+   "y": 1640,
+   "w": 1440,
+   "h": 1500,
+   "title": "Danh sách khóa học",
+   "expand": "fill"
+  },
+  "CourseDetail.dc.html": {
+   "x": 3040,
+   "y": 1640,
+   "w": 1440,
+   "h": 2150,
+   "title": "Chi tiết khóa học",
+   "expand": "fill"
+  },
+  "Library.dc.html": {
+   "x": 4560,
+   "y": 1640,
+   "w": 1440,
+   "h": 1250,
+   "title": "Thư viện tài liệu",
+   "expand": "fill"
+  },
+  "Exams.dc.html": {
+   "x": 6080,
+   "y": 1640,
+   "w": 1440,
+   "h": 1300,
+   "title": "Kho đề thi HSG và ôn thi",
+   "expand": "fill"
+  },
+  "Auth.dc.html": {
+   "x": 0,
+   "y": 4920,
+   "w": 1440,
+   "h": 1000,
+   "title": "Đăng nhập, đăng ký, quên mật khẩu",
+   "expand": "fill"
+  },
+  "Checkout.dc.html": {
+   "x": 1520,
+   "y": 4920,
+   "w": 1440,
+   "h": 1180,
+   "title": "Giỏ hàng và thanh toán",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PayResult.dc.html": {
+   "x": 3040,
+   "y": 4920,
+   "w": 1440,
+   "h": 900,
+   "title": "Kết quả thanh toán",
+   "expand": "fill"
+  },
+  "StudentHome.dc.html": {
+   "x": 0,
+   "y": 6520,
+   "w": 1440,
+   "h": 1200,
+   "title": "Bảng điều khiển học sinh",
+   "expand": "fill"
+  },
+  "Lesson.dc.html": {
+   "x": 1520,
+   "y": 6520,
+   "w": 1440,
+   "h": 1250,
+   "title": "Trình phát bài học",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamTake.dc.html": {
+   "x": 3040,
+   "y": 6520,
+   "w": 1440,
+   "h": 1400,
+   "title": "Làm bài thi",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamResult.dc.html": {
+   "x": 4560,
+   "y": 6520,
+   "w": 1440,
+   "h": 1850,
+   "title": "Kết quả và lời giải",
+   "expand": "fill"
+  },
+  "Community.dc.html": {
+   "x": 0,
+   "y": 8790,
+   "w": 1440,
+   "h": 1200,
+   "title": "Cộng đồng hỏi đáp",
+   "expand": "fill"
+  },
+  "Thread.dc.html": {
+   "x": 1520,
+   "y": 8790,
+   "w": 1440,
+   "h": 1100,
+   "title": "Chi tiết thảo luận",
+   "expand": "fill"
+  },
+  "Profile.dc.html": {
+   "x": 3040,
+   "y": 8790,
+   "w": 1440,
+   "h": 1000,
+   "title": "Hồ sơ và cài đặt",
+   "expand": "fill"
+  },
+  "Parent.dc.html": {
+   "x": 4560,
+   "y": 8790,
+   "w": 1440,
+   "h": 1000,
+   "title": "Bảng điều khiển phụ huynh",
+   "expand": "fill"
+  },
+  "TeacherHome.dc.html": {
+   "x": 0,
+   "y": 10410,
+   "w": 1440,
+   "h": 1000,
+   "title": "Bảng điều khiển giáo viên",
+   "expand": "fill"
+  },
+  "CourseEditor.dc.html": {
+   "x": 1520,
+   "y": 10410,
+   "w": 1440,
+   "h": 1050,
+   "title": "Soạn khóa học",
+   "expand": "fill"
+  },
+  "QuestionEditor.dc.html": {
+   "x": 3040,
+   "y": 10410,
+   "w": 1440,
+   "h": 1050,
+   "title": "Ngân hàng và soạn câu hỏi",
+   "expand": "fill"
+  },
+  "ExamBuilder.dc.html": {
+   "x": 4560,
+   "y": 10410,
+   "w": 1440,
+   "h": 1000,
+   "title": "Dựng đề theo ma trận",
+   "expand": "fill"
+  },
+  "Grading.dc.html": {
+   "x": 6080,
+   "y": 10410,
+   "w": 1440,
+   "h": 950,
+   "title": "Chấm bài tự luận",
+   "expand": "fill"
+  },
+  "LessonEditor.dc.html": {
+   "x": 7600,
+   "y": 10410,
+   "w": 1440,
+   "h": 1100,
+   "title": "Tạo bài giảng",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DocUpload.dc.html": {
+   "x": 9120,
+   "y": 10410,
+   "w": 1440,
+   "h": 1000,
+   "title": "Tải tài liệu lên",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamImport.dc.html": {
+   "x": 10640,
+   "y": 10410,
+   "w": 1440,
+   "h": 1250,
+   "title": "Tự tạo đề thi từ file",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Moderation.dc.html": {
+   "x": 0,
+   "y": 12080,
+   "w": 1440,
+   "h": 950,
+   "title": "Hàng đợi kiểm duyệt",
+   "expand": "fill"
+  },
+  "AdminHome.dc.html": {
+   "x": 1520,
+   "y": 12080,
+   "w": 1440,
+   "h": 900,
+   "title": "Quản trị: tổng quan",
+   "expand": "fill"
+  },
+  "Orders.dc.html": {
+   "x": 3040,
+   "y": 12080,
+   "w": 1440,
+   "h": 850,
+   "title": "Đơn hàng và đối soát",
+   "expand": "fill"
+  },
+  "RefundsCoupons.dc.html": {
+   "x": 4560,
+   "y": 12080,
+   "w": 1440,
+   "h": 800,
+   "title": "Hoàn tiền và mã giảm giá",
+   "expand": "fill"
+  },
+  "UsersAudit.dc.html": {
+   "x": 6080,
+   "y": 12080,
+   "w": 1440,
+   "h": 800,
+   "title": "Người dùng, vai trò, nhật ký",
+   "expand": "fill"
+  },
+  "AdminLibrary.dc.html": {
+   "x": 7600,
+   "y": 12080,
+   "w": 1440,
+   "h": 950,
+   "title": "Quản trị: tài liệu và đề thi",
+   "expand": "fill"
+  },
+  "Mobile.dc.html": {
+   "x": 0,
+   "y": 13450,
+   "w": 1440,
+   "h": 1000,
+   "title": "Màn hình điện thoại",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Brand.dc.html",
+  "Main.dc.html",
+  "Courses.dc.html",
+  "CourseDetail.dc.html",
+  "Library.dc.html",
+  "Exams.dc.html",
+  "Auth.dc.html",
+  "Checkout.dc.html",
+  "PayResult.dc.html",
+  "StudentHome.dc.html",
+  "Lesson.dc.html",
+  "ExamTake.dc.html",
+  "ExamResult.dc.html",
+  "Community.dc.html",
+  "Thread.dc.html",
+  "Profile.dc.html",
+  "Parent.dc.html",
+  "TeacherHome.dc.html",
+  "CourseEditor.dc.html",
+  "QuestionEditor.dc.html",
+  "ExamBuilder.dc.html",
+  "Grading.dc.html",
+  "LessonEditor.dc.html",
+  "DocUpload.dc.html",
+  "ExamImport.dc.html",
+  "Moderation.dc.html",
+  "AdminHome.dc.html",
+  "Orders.dc.html",
+  "RefundsCoupons.dc.html",
+  "UsersAudit.dc.html",
+  "AdminLibrary.dc.html",
+  "Mobile.dc.html"
+ ],
+ "notes": {
+  "row0": {
+   "x": 0,
+   "y": 70,
+   "text": "Thương hiệu",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "row1": {
+   "x": 0,
+   "y": 1390,
+   "text": "Công khai",
+   "kind": "title1",
+   "maxW": 7520
+  },
+  "row2": {
+   "x": 0,
+   "y": 4670,
+   "text": "Tài khoản và thanh toán",
+   "kind": "title1",
+   "maxW": 4480
+  },
+  "row3": {
+   "x": 0,
+   "y": 6270,
+   "text": "Học sinh",
+   "kind": "title1",
+   "maxW": 6000
+  },
+  "row4": {
+   "x": 0,
+   "y": 8540,
+   "text": "Cộng đồng, hồ sơ và phụ huynh",
+   "kind": "title1",
+   "maxW": 6000
+  },
+  "row5": {
+   "x": 0,
+   "y": 10160,
+   "text": "Giáo viên",
+   "kind": "title1",
+   "maxW": 12080
+  },
+  "row6": {
+   "x": 0,
+   "y": 11830,
+   "text": "Vận hành, kiểm duyệt và tài chính",
+   "kind": "title1",
+   "maxW": 9040
+  },
+  "row7": {
+   "x": 0,
+   "y": 13200,
+   "text": "Điện thoại",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "sample": {
+   "x": 0,
+   "y": -330,
+   "text": "Tên, số liệu, giá trong thiết kế là dữ liệu minh họa. Tên thương hiệu Neon và logo là bản đề xuất. Đổi biến màu trong stylesheet dùng chung để cập nhật cả canvas.",
+   "w": 720,
+   "fill": "orange"
+  }
+ },
+ "designSystems": []
+}

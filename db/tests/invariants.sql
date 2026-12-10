@@ -1,0 +1,56 @@
+-- Kiểm các bất biến cốt lõi. Mỗi khối DO phải chạy hết mà không ném lỗi ngoài ý muốn.
+-- Chạy: psql -v ON_ERROR_STOP=1 -f db/tests/invariants.sql (trên DB đã nạp schema.sql, rồi bỏ DB đi)
+BEGIN;
+CREATE TEMP TABLE r(name text, ok boolean);
+CREATE OR REPLACE FUNCTION expect_fail(name text, sql text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN EXECUTE sql; INSERT INTO r VALUES (name, false);
+  EXCEPTION WHEN OTHERS THEN INSERT INTO r VALUES (name, true); END;
+END $$;
+
+INSERT INTO users (id,email,display_name,status) VALUES
+ ('00000000-0000-0000-0000-000000000001','gv@x.vn','GV','active'),
+ ('00000000-0000-0000-0000-000000000002','hs@x.vn','HS','active');
+INSERT INTO products (id,type,name,status) VALUES ('00000000-0000-0000-0000-0000000000a1','course','K','active');
+INSERT INTO orders (id,code,payer_id,subtotal,discount,total,expires_at,idempotency_key)
+ VALUES ('00000000-0000-0000-0000-0000000000b1','DH-1','00000000-0000-0000-0000-000000000002',100,0,100,now()+interval '30 min','k1');
+INSERT INTO payments (order_id,provider,provider_txn_id,amount,status) VALUES ('00000000-0000-0000-0000-0000000000b1','vnpay','T1',100,'succeeded');
+
+SELECT expect_fail('đơn sai tổng', $q$INSERT INTO orders (code,payer_id,subtotal,discount,total,expires_at,idempotency_key) VALUES ('DH-2','00000000-0000-0000-0000-000000000002',100,10,100,now(),'k2')$q$);
+SELECT expect_fail('hai payment thành công cùng đơn', $q$INSERT INTO payments (order_id,provider,provider_txn_id,amount,status) VALUES ('00000000-0000-0000-0000-0000000000b1','momo','T2',100,'succeeded')$q$);
+SELECT expect_fail('trùng giao dịch cổng', $q$INSERT INTO payments (order_id,provider,provider_txn_id,amount,status) VALUES ('00000000-0000-0000-0000-0000000000b1','vnpay','T1',100,'failed')$q$);
+SELECT expect_fail('entitlement không có đơn lẫn lý do', $q$INSERT INTO entitlements (beneficiary_id,product_id,source) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-0000000000a1','purchase')$q$);
+SELECT expect_fail('cấp tay thiếu lý do', $q$INSERT INTO entitlements (beneficiary_id,product_id,source,granted_by) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-0000000000a1','manual_grant','00000000-0000-0000-0000-000000000001')$q$);
+INSERT INTO entitlements (beneficiary_id,product_id,source,grant_reason,granted_by) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-0000000000a1','manual_grant','tặng thử','00000000-0000-0000-0000-000000000001');
+
+-- câu hỏi, đề, lượt làm
+INSERT INTO questions (id,created_by) VALUES ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-000000000001');
+INSERT INTO question_versions (id,question_id,version_no,type,body,answer_spec,state,created_by)
+ VALUES ('00000000-0000-0000-0000-0000000000c2','00000000-0000-0000-0000-0000000000c1',1,'numeric','{}','{"value":12.7}','published','00000000-0000-0000-0000-000000000001');
+SELECT expect_fail('sửa câu hỏi đã xuất bản', $q$UPDATE question_versions SET body='{"x":1}' WHERE id='00000000-0000-0000-0000-0000000000c2'$q$);
+SELECT expect_fail('xóa câu hỏi đã xuất bản', $q$DELETE FROM question_versions WHERE id='00000000-0000-0000-0000-0000000000c2'$q$);
+SELECT expect_fail('câu tự luận xuất bản thiếu barem', $q$INSERT INTO question_versions (question_id,version_no,type,body,answer_spec,state,created_by) VALUES ('00000000-0000-0000-0000-0000000000c1',2,'essay','{}','{}','published','00000000-0000-0000-0000-000000000001')$q$);
+UPDATE question_versions SET state='retired' WHERE id='00000000-0000-0000-0000-0000000000c2';  -- được phép chuyển trạng thái tiến
+INSERT INTO r VALUES ('chuyển published -> retired được', (SELECT state='retired' FROM question_versions WHERE id='00000000-0000-0000-0000-0000000000c2'));
+
+INSERT INTO exams (id,slug,created_by) VALUES ('00000000-0000-0000-0000-0000000000d1','de-1','00000000-0000-0000-0000-000000000001');
+INSERT INTO exam_versions (id,exam_id,version_no,title,duration_seconds,state) VALUES ('00000000-0000-0000-0000-0000000000d2','00000000-0000-0000-0000-0000000000d1',1,'Đề',2700,'published');
+INSERT INTO attempts (id,exam_version_id,user_id,ends_at,snapshot) VALUES ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000d2','00000000-0000-0000-0000-000000000002',now()+interval '45 min','{}');
+SELECT expect_fail('hai lượt đang làm', $q$INSERT INTO attempts (exam_version_id,user_id,ends_at,snapshot) VALUES ('00000000-0000-0000-0000-0000000000d2','00000000-0000-0000-0000-000000000002',now()+interval '45 min','{}')$q$);
+SELECT expect_fail('sửa đề đã xuất bản', $q$UPDATE exam_versions SET title='Đổi' WHERE id='00000000-0000-0000-0000-0000000000d2'$q$);
+
+INSERT INTO attempt_answers (attempt_id,question_version_id,answer,seq) VALUES ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000c2','{"v":12.7}',1);
+INSERT INTO grading_records (attempt_id,question_version_id,points,max_points,method) VALUES ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000c2',0.25,0.25,'auto');
+INSERT INTO grading_records (attempt_id,question_version_id,points,max_points,method,graded_by,reason) VALUES ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000c2',0,0.25,'regrade','00000000-0000-0000-0000-000000000001','đáp án đổi');
+SELECT expect_fail('sửa điểm', $q$UPDATE grading_records SET points=1$q$);
+SELECT expect_fail('xóa điểm', $q$DELETE FROM grading_records$q$);
+SELECT expect_fail('chấm tay thiếu người chấm', $q$INSERT INTO grading_records (attempt_id,question_version_id,points,max_points,method) VALUES ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000c2',0,0.25,'manual')$q$);
+INSERT INTO r VALUES ('điểm hiệu lực là bản mới nhất', (SELECT points=0 FROM effective_grades));
+
+INSERT INTO audit_logs (action,object_type) VALUES ('test','x');
+SELECT expect_fail('sửa nhật ký', $q$UPDATE audit_logs SET action='y'$q$);
+SELECT expect_fail('xóa nhật ký', $q$DELETE FROM audit_logs$q$);
+
+SELECT name, CASE WHEN ok THEN 'ĐẠT' ELSE 'HỎNG' END AS kq FROM r ORDER BY ok, name;
+SELECT CASE WHEN bool_and(ok) THEN 'TẤT CẢ ĐẠT' ELSE 'CÓ LỖI' END AS tong FROM r;
+ROLLBACK;

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giáo viên: chấm bài</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng giáo viên">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="TeacherHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="CourseEditor.dc.html"><span class="ic ic-book"></span>Khóa học</a>
+    <a class="it" href="QuestionEditor.dc.html"><span class="ic ic-edit"></span>Ngân hàng câu hỏi</a>
+    <a class="it" href="ExamBuilder.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it on" href="Grading.dc.html"><span class="ic ic-check"></span>Chấm bài</a>
+    <a class="it" href="LessonEditor.dc.html"><span class="ic ic-video"></span>Bài giảng</a>
+    <a class="it" href="DocUpload.dc.html"><span class="ic ic-file"></span>Tài liệu</a>
+    <div class="me"><span class="avatar">GI</span><div class="col g4"><b class="sm">Giáo viên A</b><span class="xs muted">Giáo viên</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><h1 style="font-size:28px">Chấm bài tự luận</h1><p class="muted">Đề thử vào 10 số 2 · 9 bài chờ chấm</p></div></div>
+    <div class="two">
+      <div class="l col g16" style="flex:0 1 300px;min-width:240px">
+        <div class="card pad0" style="padding:0 16px">
+          <div class="post"><span class="avatar">AN</span><div class="col g4 grow"><b class="sm">Nguyễn Văn An</b><span class="xs muted">Nộp 09:12</span></div><span class="badge b-warn">Chờ</span></div>
+          <div class="post"><span class="avatar">LH</span><div class="col g4 grow"><b class="sm">Lê Hà</b><span class="xs muted">Nộp 09:30</span></div><span class="badge b-warn">Chờ</span></div>
+          <div class="post"><span class="avatar">TM</span><div class="col g4 grow"><b class="sm">Trần Minh</b><span class="xs muted">Nộp 10:02</span></div><span class="badge b-ok">Đã chấm</span></div></div>
+      </div>
+      <div class="r col g16" style="flex:1 1 560px">
+        <div class="card col g16"><div class="row between"><h3>Câu 3. Nhận biết 4 chất rắn màu trắng</h3><span class="num sm">Tối đa 1,0 điểm</span></div>
+          <div class="input ta" style="min-height:140px">Cho nước vào cả 4 mẫu, mẫu nào không tan là CaCO₃. Dùng dung dịch HCl nhận ra chất tạo khí...</div>
+          <div class="col g8"><b class="sm">Thang chấm</b>
+            <div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Nhận ra chất không tan (0,25)</div>
+            <div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Dùng HCl, nêu hiện tượng (0,25)</div>
+            <div class="check"><i></i>Viết đúng phương trình (0,5)</div></div>
+          <div class="row between wrap"><div class="field" style="width:160px"><label>Điểm</label><div class="input num">0,5</div></div><div class="row g8"><a class="btn ghost" href="Grading.dc.html">Bài trước</a><a class="btn" href="Grading.dc.html">Lưu và chấm bài sau</a></div></div>
+          <div class="field"><label>Nhận xét gửi học sinh</label><div class="input ta">Thiếu phương trình phản ứng của CaCO₃ với HCl.</div></div></div>
+        <p class="xs muted">Mọi lần chấm và sửa điểm được ghi lại, không ghi đè bản chấm cũ.</p>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":950}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

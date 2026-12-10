@@ -12,6 +12,10 @@
 | D7 | Kiến trúc: modular monolith, PostgreSQL, Redis, Meilisearch, outbox, entitlement tách khỏi đơn hàng (ADR-01 đến ADR-11) | Đề xuất, chờ duyệt |
 | D8 | Quy trình: phân tích → thiết kế → phát triển, mỗi giai đoạn chủ dự án duyệt | Chủ dự án, 2026-12-10 |
 | D9 | Phát hành theo R1 đến R4 (xem `01-vision-scope.md` mục 4) | Đề xuất, chờ duyệt |
+| D10 | **Tên thương hiệu: Neon** (khí hiếm số 10, "phát sáng"); khẩu hiệu đề xuất "Học Hóa, sáng từng bài" | Chủ dự án duyệt, 2026-12-10 |
+| D11 | Logo: chữ "neon" nét tròn, chữ o là nguyên tử có electron vàng; biểu tượng ứng dụng chữ n + chấm vàng; phong cách mềm (Nunito + Be Vietnam Pro, bo tròn lớn) | Chủ dự án duyệt, 2026-12-10 |
+| D12 | Tính năng **tự tạo đề thi từ tệp** Word/PDF; đề luôn là nháp, người dùng xem lại và chốt (BR-EXM-17..20, ADR-12) | Chủ dự án yêu cầu, 2026-12-10 |
+| D13 | Lược đồ CSDL: `db/schema.sql` (đã chạy thử trên PostgreSQL 16, có test bất biến); `attempt_answers` phân vùng băm theo `attempt_id` | Đề xuất, chờ duyệt cùng giai đoạn 4 |
 
 ## Chờ chốt
 | # | Câu hỏi | Gợi ý |
@@ -20,7 +24,7 @@
 | C2 | Duyệt phạm vi và phân kỳ R1 đến R4, đặc biệt thứ tự R2 (đề thi) trước R3 (cộng đồng) | Xem `01-vision-scope.md` |
 | C3 | Quy mô kỳ vọng (người dùng, đồng thời, thi chung) để chốt cỡ hạ tầng | Đang giả định ở `05-nfr.md` mục 1 |
 | C4 | Giáo viên: nhân viên của trung tâm hay cộng tác viên có chia sẻ doanh thu (đưa vào R1 hay để R4) | Hiện giả định R4 |
-| C5 | Tên thương hiệu, tên miền, logo, bộ nhận diện | Chưa có |
+| C5 | Tên miền: đề xuất `hocneon.vn` (rồi `neonhoa.vn`); chủ dự án tự kiểm tra và đăng ký; tra cứu nhãn hiệu "Neon" | Tên và logo đã chốt (D10, D11) |
 | C6 | Tài khoản merchant VNPay, MoMo, PayOS: ai đăng ký, pháp nhân nào | Cần bắt đầu sớm, mất thời gian |
 | C7 | Nhà cung cấp video cụ thể (Bunny hay Cloudflare Stream) | Cả hai đều phù hợp, chọn theo giá và vùng |
 | C8 | Nguồn đề HSG và ôn thi: tự soạn hay có giấy phép sử dụng | Ảnh hưởng BR-EXM-16 |
@@ -28,3 +32,5 @@
 | C10 | Ngôn ngữ nội dung khóa học (chỉ tiếng Việt hay có bản Anh) | Giả định tiếng Việt ở R1, giao diện song ngữ |
 | C11 | Chính sách hoàn tiền (cửa sổ ngày, ngưỡng đã học) | Gợi ý 7 ngày và 20% ở BR-PAY-11, chủ dự án quyết |
 | C12 | Có cần ứng dụng di động riêng không, và khi nào | Hiện ngoài phạm vi, web responsive trước |
+| C13 | Công nghệ tách tệp (trích .docx/.pdf, OCR tiếng Việt): thư viện nào, tự chạy hay dịch vụ ngoài; chấp nhận mức chính xác nào | Thử trên đề thật của chủ dự án ở M5/M6, tiêu chí ở `04-api/03-exam-import.md` mục 10 |
+| C14 | Giáo viên mới tải tài liệu và đề có cần duyệt mọi lần hay chỉ lần đầu | Hiện giả định mọi lần (DOC-07, BR-EXM-17) |

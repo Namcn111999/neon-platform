@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tạo bài giảng</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng giáo viên">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="TeacherHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="CourseEditor.dc.html"><span class="ic ic-book"></span>Khóa học</a>
+    <a class="it" href="QuestionEditor.dc.html"><span class="ic ic-edit"></span>Ngân hàng câu hỏi</a>
+    <a class="it" href="ExamBuilder.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it" href="Grading.dc.html"><span class="ic ic-check"></span>Chấm bài</a>
+    <a class="it on" href="LessonEditor.dc.html"><span class="ic ic-video"></span>Bài giảng</a>
+    <a class="it" href="DocUpload.dc.html"><span class="ic ic-file"></span>Tài liệu</a>
+    <div class="me"><span class="avatar">GI</span><div class="col g4"><b class="sm">Giáo viên A</b><span class="xs muted">Giáo viên</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><a class="sm" href="CourseEditor.dc.html">← Hóa 8 nền tảng</a><h1 style="font-size:28px">Bài 3. Phương trình hóa học</h1><span class="badge b-warn">Nháp</span></div><div class="row g8"><a class="btn ghost" href="Lesson.dc.html">Xem như học sinh</a><a class="btn" href="LessonEditor.dc.html">Lưu bài giảng</a></div></div>
+    <div class="row g8 wrap" style="margin-bottom:16px"><button class="{{c1}}" onClick="{{t1}}" style="font:inherit;cursor:pointer">Video</button><button class="{{c2}}" onClick="{{t2}}" style="font:inherit;cursor:pointer">Nội dung chữ</button><button class="{{c3}}" onClick="{{t3}}" style="font:inherit;cursor:pointer">Tài liệu đính kèm</button><button class="{{c4}}" onClick="{{t4}}" style="font:inherit;cursor:pointer">Câu hỏi trong bài</button></div>
+    <div class="two">
+      <div class="l col g16" style="flex:1 1 600px">
+        <div class="card col g16"><h3>{{tabTitle}}</h3>{{tabHint}}
+          <div style="border:2px dashed var(--line-strong);border-radius:14px;padding:32px;text-align:center;background:var(--brand-tint)"><span class="ic ic-video"></span><p><b>{{drop}}</b></p><p class="sm muted">{{dropSub}}</p></div>
+          <div class="row g16"><span class="ic ic-video sm"></span><span class="grow">bai3-phuong-trinh.mp4</span><span class="num sm muted">21:30</span><span class="badge b-warn">Đang xử lý 64%</span></div>
+          <div class="progress"><i style="width:64%"></i></div></div>
+        <div class="card col g8"><h3>Mục lục theo thời gian</h3><div class="row g16"><span class="num sm">00:00</span><span class="grow">Khái niệm phương trình hóa học</span></div><div class="row g16"><span class="num sm">06:40</span><span class="grow">Các bước cân bằng</span></div><div class="row g16"><span class="num sm">14:10</span><span class="grow">Bài tập mẫu</span></div><a class="btn ghost sm" href="LessonEditor.dc.html"><span class="ic ic-plus sm"></span>Thêm mốc</a></div>
+      </div>
+      <aside class="r col g16" style="flex:0 1 340px;min-width:260px">
+        <div class="card col g16"><h3>Cài đặt bài</h3><div class="field"><label>Tên bài</label><div class="input">Bài 3. Phương trình hóa học</div></div><div class="field"><label>Thuộc chương</label><div class="input">Chương 2. Phản ứng hóa học</div></div>
+          <div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Xem thử miễn phí</div><div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Bắt buộc xem hết mới mở bài sau</div><div class="check"><i></i>Cho tải video</div></div>
+        <div class="card col g8"><h3>Công thức trong bài</h3><p class="sm muted">Gõ công thức bằng cú pháp: <span class="chem">H2SO4</span> sẽ hiển thị đúng chỉ số dưới.</p></div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={tab:0}; }
+  renderVals(){ const t=this.state.tab; const S=['Video','Nội dung chữ','Tài liệu đính kèm','Câu hỏi trong bài'];
+    const D=[['Tải video lên','MP4, MOV. Hệ thống tự mã hóa nhiều độ phân giải.'],['Soạn nội dung chữ','Soạn bằng trình soạn thảo, hỗ trợ công thức và phương trình.'],['Chọn tài liệu','Chọn từ thư viện hoặc tải file mới.'],['Thêm câu hỏi','Chọn từ ngân hàng. Câu hiện ra ở mốc thời gian bạn đặt.']];
+    const o={ tabTitle:S[t], tabHint:'', drop:D[t][0], dropSub:D[t][1] };
+    [0,1,2,3].forEach(i=>{ o['c'+(i+1)]= t===i?'chip on':'chip'; o['t'+(i+1)]=()=>this.setState({tab:i}); }); return o; } }
+</script>
+</body>
+</html>

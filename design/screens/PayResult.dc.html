@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kết quả thanh toán</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div>
+  <header class="nav"><div class="page"><a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a></div></header>
+  <div class="page" style="padding-top:40px;padding-bottom:56px">
+    <div class="col g8" style="margin-bottom:28px"><h1 style="font-size:34px">Kết quả thanh toán</h1><p class="muted">Trang này chỉ hiển thị trạng thái. Quyền học chỉ được cấp khi cổng thanh toán xác nhận về hệ thống, nên người dùng có thể thấy một trong ba trạng thái dưới đây.</p></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr));align-items:start;gap:28px">
+
+      <section class="card col g16" style="padding:28px" aria-label="Thành công">
+        <span class="row g12"><span class="avatar lg" style="background:var(--ok-tint);color:var(--ok)"><span class="ic ic-check lg"></span></span><span class="badge b-ok">Đã thanh toán</span></span>
+        <h2 style="font-size:24px">Thanh toán thành công</h2>
+        <p class="muted">Khóa học đã được thêm vào tài khoản. Biên nhận đã gửi tới ban@email.com.</p>
+        <div class="card flat col g8 sm" style="background:#F7FAF9"><div class="row between"><span class="muted">Mã đơn</span><b class="mono">#DH-000123</b></div><div class="row between"><span class="muted">Phương thức</span><b>VNPay</b></div><div class="row between"><span class="muted">Số tiền</span><b class="num">1.139.000đ</b></div><div class="row between"><span class="muted">Người học</span><b>Nguyễn Văn An</b></div></div>
+        <a class="btn lg block" href="Lesson.dc.html">Vào học ngay</a><a class="btn ghost block" href="StudentHome.dc.html">Xem khóa của tôi</a>
+      </section>
+
+      <section class="card col g16" style="padding:28px" aria-label="Đang chờ xác nhận">
+        <span class="row g12"><span class="avatar lg" style="background:var(--warn-tint);color:var(--warn)"><span class="ic ic-clock lg"></span></span><span class="badge b-warn">Đang chờ xác nhận</span></span>
+        <h2 style="font-size:24px">Đang chờ cổng thanh toán xác nhận</h2>
+        <p class="muted">Giao dịch có thể mất vài phút. Bạn có thể đóng trang này, quyền học sẽ tự được cấp và chúng tôi gửi email khi xong.</p>
+        <div class="progress"><i style="width:55%"></i></div>
+        <div class="callout c-warn sm"><span class="ic ic-alert sm"></span><span>Đã bị trừ tiền nhưng sau 15 phút chưa thấy khóa học? Gửi mã đơn <b class="mono">#DH-000124</b> cho hỗ trợ, tiền của bạn được đối soát và xử lý.</span></div>
+        <a class="btn ghost block" href="PayResult.dc.html"><span class="ic ic-refresh sm"></span>Kiểm tra lại</a><a class="btn plain block" href="Main.dc.html">Liên hệ hỗ trợ</a>
+      </section>
+
+      <section class="card col g16" style="padding:28px" aria-label="Thất bại">
+        <span class="row g12"><span class="avatar lg" style="background:var(--err-tint);color:var(--err)"><span class="ic ic-x lg"></span></span><span class="badge b-err">Chưa thanh toán</span></span>
+        <h2 style="font-size:24px">Thanh toán chưa hoàn tất</h2>
+        <p class="muted">Giao dịch bị hủy hoặc bị từ chối bởi ngân hàng. Bạn chưa bị trừ tiền. Đơn được giữ đến 14:35 hôm nay.</p>
+        <div class="card flat col g8 sm" style="background:#F7FAF9"><div class="row between"><span class="muted">Mã đơn</span><b class="mono">#DH-000125</b></div><div class="row between"><span class="muted">Số tiền</span><b class="num">1.139.000đ</b></div><div class="row between"><span class="muted">Lý do từ cổng</span><b>Giao dịch bị hủy</b></div></div>
+        <a class="btn lg block" href="Checkout.dc.html">Thử lại</a><a class="btn ghost block" href="Checkout.dc.html">Chọn phương thức khác</a>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

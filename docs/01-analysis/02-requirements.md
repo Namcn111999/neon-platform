@@ -52,6 +52,7 @@ Mức ưu tiên: **M** (Must, bắt buộc cho phát hành đó), **S** (Should)
 | DOC-04 | Xem trước trang đầu cho tài liệu trả phí (phục vụ SEO) | S | R2 |
 | DOC-05 | Nhật ký tải xuống, hạn mức tải mỗi ngày chống thu thập hàng loạt | S | R2 |
 | DOC-06 | Dấu mờ (watermark) tên người dùng trên PDF trả phí | C | R4 |
+| DOC-07 | Tài liệu giáo viên tải lên phải qua kiểm tự động (virus, trùng) và **duyệt** bởi biên tập/quản trị trước khi hiển thị công khai; khai nguồn và quyền sử dụng | M | R1 |
 
 ## E. Ngân hàng câu hỏi và đề thi (EXM)
 | ID | Yêu cầu | Ưu | R |
@@ -73,6 +74,8 @@ Mức ưu tiên: **M** (Must, bắt buộc cho phát hành đó), **S** (Should)
 | EXM-15 | Sinh đề theo tham số (số liệu thay đổi mỗi lượt) cho bài tính toán | C | R4 |
 | EXM-16 | Ôn tập giãn cách, gợi ý câu hỏi theo điểm yếu | C | R4 |
 | EXM-17 | Phòng thi theo lịch (mở/đóng giờ), thi chung cho cả lớp, bảng xếp hạng | S | R3 |
+| EXM-18 | **Tự tạo đề thi từ tệp** Word/PDF: tách câu, nhận diện loại câu và công thức, khớp đáp án và lời giải, sinh đề **nháp** kèm độ tin cậy; mọi câu phải được người dùng xem lại và chốt trước khi xuất bản (`04-api/03-exam-import.md`) | M | R2 |
+| EXM-19 | Hàng xem lại câu nghi ngờ (thiếu đáp án, mâu thuẫn, có hình, công thức chưa chuyển được, trùng ngân hàng) với cờ rõ ràng | M | R2 |
 
 ## F. Cộng đồng (COM)
 | ID | Yêu cầu | Ưu | R |
@@ -130,6 +133,7 @@ Mức ưu tiên: **M** (Must, bắt buộc cho phát hành đó), **S** (Should)
 | ADM-05 | Nhật ký thao tác (audit log) cho hành động nhạy cảm | M | R1 |
 | ADM-06 | Cấp quyền truy cập thủ công (tặng khóa) có lý do | M | R1 |
 | ADM-07 | Quản lý kiểm duyệt và nhân sự cộng đồng | S | R3 |
+| ADM-08 | Quản lý tài liệu và đề thi chờ duyệt, gỡ nội dung có lý do, xem kết quả kiểm tự động | M | R1 |
 
 ## K. Tìm kiếm (SRC)
 | ID | Yêu cầu | Ưu | R |

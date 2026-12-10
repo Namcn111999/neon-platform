@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trình phát bài học</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div>
+  <header class="nav"><div class="page" style="max-width:1440px">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="sm" href="StudentHome.dc.html" style="margin-left:12px">← Khóa của tôi</a><b class="sm">Chất và phản ứng hóa học</b>
+    <div class="right"><span class="sm muted">Đã học 42%</span><div class="progress" style="width:140px"><i style="width:42%"></i></div><span class="avatar">AN</span></div>
+  </div></header>
+
+  <div class="page two" style="max-width:1440px;padding-top:24px;padding-bottom:48px;gap:28px">
+    <div class="l col g16" style="flex:1 1 760px">
+      <div class="player" aria-label="Trình phát video">
+        <span style="width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--brand-dark);display:grid;place-items:center"><span class="ic ic-play lg"></span></span>
+        <div class="bar"><span class="ic ic-play sm"></span><span>03:12 / 12:40</span><div class="track"><i style="width:25%"></i></div><span>1.0x</span><span>720p</span><span class="ic ic-globe sm"></span></div>
+      </div>
+      <div class="row between wrap"><div class="col g4"><h1 style="font-size:26px">Bài 14. Phản ứng hóa học và dấu hiệu nhận biết</h1><span class="sm muted">Chương 3 · Giáo viên A</span></div><div class="row g8"><a class="btn ghost sm" href="Lesson.dc.html">← Bài trước</a><a class="btn sm" href="Lesson.dc.html">Bài sau →</a></div></div>
+      <div class="callout c-warn sm"><span class="ic ic-alert sm"></span><span>Tài khoản đang phát video trên 2 thiết bị. Thiết bị cũ nhất đã bị dừng để phiên này tiếp tục. Đổi mật khẩu nếu đây không phải bạn.</span></div>
+
+      <div class="tabs" role="tablist"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><a href="#" role="tab" class="{{t.cls}}" onClick="{{t.pick}}">{{t.label}}</a></sc-for></div>
+
+      <sc-if value="{{isOverview}}" hint-placeholder-val="{{ true }}"><div class="col g12"><p style="max-width:68ch">Trong bài này, ta quan sát bốn dấu hiệu cho thấy phản ứng hóa học đã xảy ra: đổi màu, tạo kết tủa, có khí thoát ra, tỏa hoặc thu nhiệt. Sau đó viết phương trình cho từng ví dụ.</p>
+        <div class="col g8"><b>Phương trình trong bài</b><span class="chem">Zn + 2HCl → ZnCl₂ + H₂↑</span><span class="chem">CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄</span></div></div></sc-if>
+
+      <sc-if value="{{isQa}}" hint-placeholder-val="{{ false }}"><div class="col g12"><div class="card flat col g8"><div class="input ta" style="color:var(--soft)">Đặt câu hỏi về bài này. Có thể chèn công thức như \ce{H2O}.</div><div class="row between"><span class="xs muted">Câu hỏi gắn với Bài 14 và hiển thị cho học viên cùng khóa</span><span class="btn sm">Gửi câu hỏi</span></div></div>
+        <div class="post"><div class="votes"><span class="ic ic-up sm"></span>3</div><div class="col g4 grow"><b>Vì sao khí H₂ thoát ra lại thấy sủi bọt?</b><span class="sm muted">Trần Minh · 2 giờ trước</span><div class="accepted" style="margin-top:8px"><div class="row g8" style="margin-bottom:6px"><span class="badge b-ok"><span class="ic ic-check sm"></span>Đã được chấp nhận</span><span class="badge b-brand">Giáo viên</span></div><p class="sm">Khí H₂ ít tan trong nước nên tạo bọt khí và thoát lên khỏi dung dịch.</p></div></div></div>
+        <div class="post"><div class="votes"><span class="ic ic-up sm"></span>1</div><div class="col g4 grow"><b>Có cần cân bằng khi viết sơ đồ phản ứng không?</b><span class="sm muted">Lê Hà · hôm qua · 2 trả lời</span></div></div></div></sc-if>
+
+      <sc-if value="{{isDocs}}" hint-placeholder-val="{{ false }}"><div class="col g8"><div class="card flat row between"><span class="row g12"><span class="ic ic-file" style="color:var(--brand)"></span><span><b>Phiếu bài tập Bài 14</b><br><span class="sm muted">PDF · 3 trang</span></span></span><a class="btn ghost sm" href="Lesson.dc.html"><span class="ic ic-download sm"></span>Tải về</a></div><div class="card flat row between"><span class="row g12"><span class="ic ic-file" style="color:var(--brand)"></span><span><b>Tóm tắt dấu hiệu phản ứng</b><br><span class="sm muted">PDF · 1 trang</span></span></span><a class="btn ghost sm" href="Lesson.dc.html"><span class="ic ic-download sm"></span>Tải về</a></div></div></sc-if>
+
+      <sc-if value="{{isNotes}}" hint-placeholder-val="{{ false }}"><div class="col g8"><div class="card flat row g12 top"><span class="badge b-mute num">01:42</span><p>Nhớ: kết tủa ký hiệu mũi tên xuống, khí ký hiệu mũi tên lên.</p></div><div class="card flat row g12 top"><span class="badge b-mute num">06:05</span><p>Cu(OH)₂ màu xanh lam.</p></div><span class="btn ghost sm" style="align-self:flex-start"><span class="ic ic-plus sm"></span>Thêm ghi chú tại 03:12</span></div></sc-if>
+    </div>
+
+    <aside class="r col g12" style="flex:0 1 380px;min-width:300px" aria-label="Mục lục khóa học">
+      <div class="card pad0">
+        <div class="row between" style="padding:16px 18px;border-bottom:1px solid var(--line)"><h3>Nội dung khóa học</h3><span class="sm muted">18/42 bài</span></div>
+        <div class="col g4" style="padding:10px">
+          <div class="grp xs muted b" style="padding:6px 10px">Chương 3. Phản ứng hóa học</div>
+          <div class="lesson"><span class="st done"><span class="ic ic-check sm"></span></span><span class="grow">Bài 12. Sự biến đổi chất</span><span class="xs muted num">09:20</span></div>
+          <div class="lesson"><span class="st done"><span class="ic ic-check sm"></span></span><span class="grow">Bài 13. Phương trình hóa học</span><span class="xs muted num">13:02</span></div>
+          <div class="lesson on"><span class="st" style="border-color:var(--brand);color:var(--brand)"><span class="ic ic-play sm"></span></span><span class="grow">Bài 14. Dấu hiệu nhận biết</span><span class="xs num">12:40</span></div>
+          <div class="lesson"><span class="st"></span><span class="grow">Bài 15. Bảo toàn khối lượng</span><span class="xs muted num">10:15</span></div>
+          <div class="lesson"><span class="st"></span><span class="row g8 grow"><span class="ic ic-list sm muted"></span>Kiểm tra chương 3</span><span class="xs muted">15 câu</span></div>
+          <div class="grp xs muted b" style="padding:12px 10px 6px">Chương 4. Mol và tính toán</div>
+          <div class="lesson"><span class="st"></span><span class="grow">Bài 16. Khái niệm mol</span><span class="xs muted num">11:48</span></div>
+          <div class="lesson"><span class="st"></span><span class="grow">Bài 17. Khối lượng mol</span><span class="xs muted num">09:30</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { tab:'ov' }; }
+  renderVals(){
+    const t=this.state.tab;
+    const T=[['ov','Tổng quan'],['qa','Hỏi đáp (12)'],['doc','Tài liệu (2)'],['nt','Ghi chú']];
+    return {
+      tabs: T.map(([id,label])=>({ label, cls: id===t ? 'on' : '', pick: (e)=>{ if(e&&e.preventDefault) e.preventDefault(); this.setState({tab:id}); } })),
+      isOverview: t==='ov', isQa: t==='qa', isDocs: t==='doc', isNotes: t==='nt'
+    };
+  }
+}
+</script>
+</body>
+</html>

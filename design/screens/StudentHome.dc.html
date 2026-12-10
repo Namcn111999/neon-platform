@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bảng điều khiển học sinh</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ae4b33c10446158df0832056458e1b55">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng học sinh">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="98" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it on" href="StudentHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="Lesson.dc.html"><span class="ic ic-play"></span>Khóa của tôi</a>
+    <a class="it" href="Exams.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it" href="Library.dc.html"><span class="ic ic-file"></span>Tài liệu</a>
+    <a class="it" href="Community.dc.html"><span class="ic ic-chat"></span>Cộng đồng</a>
+    <div class="grp">Tài khoản</div>
+    <a class="it" href="Profile.dc.html"><span class="ic ic-wallet"></span>Đơn hàng</a>
+    <a class="it" href="Profile.dc.html"><span class="ic ic-sliders"></span>Cài đặt</a>
+    <div class="me"><span class="avatar">AN</span><div class="col g4"><b class="sm">Nguyễn Văn An</b><span class="xs muted">Học sinh · Lớp 8</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><h1 style="font-size:30px">Chào An, tiếp tục nhé</h1><p class="muted">Hôm nay bạn có 1 bài đang học dở và 1 đề hẹn giờ.</p></div><div class="row g12"><a class="btn ghost" href="Profile.dc.html"><span class="ic ic-bell sm"></span>Thông báo</a><div class="avatar">AN</div></div></div>
+
+    <div class="two" style="gap:24px">
+      <div class="l col g24" style="flex:1 1 640px">
+        <section class="card row g20 wrap" style="gap:20px;align-items:stretch" aria-label="Học tiếp">
+          <div class="tile t-general" style="flex:0 0 240px;border-radius:12px;aspect-ratio:auto;min-height:150px"><span class="z">1</span><span class="s">H</span><span class="f">H₂ + O₂ → H₂O</span></div>
+          <div class="col g8 grow" style="min-width:260px;justify-content:center"><span class="badge b-brand" style="align-self:flex-start">Học tiếp</span><h3>Chất và phản ứng hóa học</h3><p class="sm muted">Bài 14. Phản ứng hóa học và dấu hiệu nhận biết · còn 6 phút</p><div class="row g12"><div class="progress grow"><i style="width:42%"></i></div><span class="sm num">42%</span></div><a class="btn" href="Lesson.dc.html" style="align-self:flex-start"><span class="ic ic-play sm"></span>Tiếp tục học</a></div>
+        </section>
+
+        <section class="col g12" aria-label="Khóa của tôi"><div class="row between"><h2 style="font-size:22px">Khóa của tôi</h2><a class="sm" href="Courses.dc.html">Tìm khóa mới</a></div>
+          <div class="card pad0"><table class="tbl"><tbody>
+            <tr><td><div class="row g12"><span class="dot" style="background:var(--t-general)"></span><div><b>Chất và phản ứng hóa học</b><div class="sm muted">Còn truy cập đến 10/12/2027</div></div></div></td><td style="width:220px"><div class="progress"><i style="width:42%"></i></div></td><td class="r num">42%</td></tr>
+            <tr><td><div class="row g12"><span class="dot" style="background:var(--t-inorg)"></span><div><b>Kim loại kiềm và hợp chất</b><div class="sm muted">Được tặng bởi phụ huynh</div></div></div></td><td><div class="progress"><i style="width:8%"></i></div></td><td class="r num">8%</td></tr>
+            <tr><td><div class="row g12"><span class="dot" style="background:var(--t-hsg)"></span><div><b>Bồi dưỡng HSG: Hóa vô cơ</b><div class="sm muted">Còn truy cập đến 01/06/2027</div></div></div></td><td><div class="progress"><i style="width:0"></i></div></td><td class="r num">0%</td></tr>
+          </tbody></table></div></section>
+
+        <section class="col g12" aria-label="Điểm cần ôn"><h2 style="font-size:22px">Chuyên đề nên ôn thêm</h2>
+          <div class="card col g16"><p class="sm muted">Gợi ý dựa trên các lần làm bài gần đây.</p>
+            <div class="row g12"><span style="width:180px">Cân bằng phương trình</span><div class="progress grow"><i style="width:48%;background:var(--warn)"></i></div><span class="num sm" style="width:40px;text-align:right">48%</span></div>
+            <div class="row g12"><span style="width:180px">Tính theo phương trình</span><div class="progress grow"><i style="width:62%;background:var(--warn)"></i></div><span class="num sm" style="width:40px;text-align:right">62%</span></div>
+            <div class="row g12"><span style="width:180px">Cấu tạo nguyên tử</span><div class="progress grow"><i style="width:86%"></i></div><span class="num sm" style="width:40px;text-align:right">86%</span></div>
+            <a class="btn ghost sm" href="Exams.dc.html" style="align-self:flex-start">Luyện chuyên đề yếu nhất</a></div></section>
+      </div>
+
+      <aside class="r col g24" style="flex:0 1 340px;min-width:280px">
+        <section class="card col g12"><h3>Đề sắp tới</h3>
+          <div class="row g12 top"><span class="ic ic-clock" style="color:var(--warn);margin-top:3px"></span><div class="col g4"><b>Thi thử HSG Hóa 9 (phòng thi chung)</b><span class="sm muted">Mở 20:00 thứ Bảy · 90 phút</span></div></div>
+          <a class="btn sm block" href="ExamTake.dc.html">Vào phòng chờ</a></section>
+        <section class="card col g12"><h3>Kết quả gần đây</h3>
+          <div class="row between"><div class="col"><b>Chuyên đề: Mol và nồng độ</b><span class="sm muted">Hôm qua</span></div><span class="badge b-ok num">8,5/10</span></div><hr class="divider">
+          <div class="row between"><div class="col"><b>Đề HSG tỉnh Hóa 9</b><span class="sm muted">3 ngày trước</span></div><span class="badge b-warn num">6,0/10</span></div><hr class="divider">
+          <div class="row between"><div class="col"><b>Kiểm tra chương 2</b><span class="sm muted">Đang chờ giáo viên chấm</span></div><span class="badge b-info">Đang chấm</span></div>
+          <a class="sm" href="ExamResult.dc.html">Xem tất cả kết quả</a></section>
+        <section class="card col g12"><h3>Hỏi đáp của bạn</h3><div class="callout c-ok sm"><span class="ic ic-chat sm"></span><span>Giáo viên đã trả lời câu hỏi "Vì sao Na phải bảo quản trong dầu?"</span></div><a class="btn ghost sm" href="Thread.dc.html">Xem câu trả lời</a></section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

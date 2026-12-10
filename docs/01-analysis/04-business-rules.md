@@ -58,6 +58,11 @@
 | BR-EXM-14 | Đề tự động theo ma trận: không chọn trùng câu, đáp ứng đúng số lượng từng chuyên đề/độ khó; nếu ngân hàng không đủ, báo lỗi rõ thay vì tự hạ tiêu chí. Kết quả chọn được lưu để đề cố định sau khi xuất bản. |
 | BR-EXM-15 | Điểm làm tròn **một lần ở bước cuối** theo quy tắc cấu hình (ví dụ 2 chữ số thập phân), không làm tròn trung gian. |
 | BR-EXM-16 | Đề HSG, ôn thi bản quyền: ghi rõ nguồn và quyền sử dụng khi nhập; câu hỏi chưa xác nhận bản quyền không được xuất bản công khai. |
+| BR-EXM-17 | Đề tạo từ tệp (EXM-18) chỉ là **bản nháp**. Không câu nào được xuất bản khi chưa được người có quyền **xem và chấp nhận**. Hệ thống không tự xuất bản đề dù độ tin cậy cao. |
+| BR-EXM-18 | Chốt đề từ tệp chỉ được khi mọi câu đã `accepted` hoặc `rejected`, tổng điểm đúng cấu hình, mọi câu tự luận có barem, và đã khai nguồn/quyền sử dụng. Thao tác chốt nằm trong một giao dịch và idempotent theo job. |
+| BR-EXM-19 | Câu có cờ `NO_ANSWER` hoặc `ANSWER_CONFLICT` không thể ở trạng thái `matched`; không bao giờ chấp nhận hàng loạt mà bỏ qua các cờ này. |
+| BR-EXM-20 | Tệp nguồn chỉ được xử lý khi đã quét sạch; xử lý trong môi trường hạn chế (giới hạn thời gian, bộ nhớ, giải nén), không thực thi nội dung nhúng; chỉ cho phép `.docx` và `.pdf`, tối đa theo cấu hình. |
+| BR-DOC-01 | Tài liệu giáo viên tải lên ở trạng thái `draft` → `pending_review` → `published`; chỉ `published` mới hiển thị. Gỡ hoặc từ chối cần lý do và ghi nhật ký. Tài liệu `license_status = unknown` không được công khai. |
 
 ## 5. Cộng đồng (BR-COM)
 | Mã | Quy tắc |

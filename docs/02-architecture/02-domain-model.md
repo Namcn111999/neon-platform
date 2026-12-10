@@ -203,9 +203,38 @@ erDiagram
 - `question_versions.type`: `mcq_single`, `mcq_multi`, `true_false_set`, `numeric`, `formula`, `equation`, `essay`.
 - `answer_spec` (jsonb, kiểm bằng Zod theo `type`): ví dụ `numeric` có `value`, `tolerance`, `unit`, `sig_figs`; `equation` có `reactants`, `products`, `accepted_variants`, `coefficient_rule`.
 - `attempts.snapshot`: thứ tự câu, thứ tự đáp án, seed (BR-EXM-02).
-- `attempt_answers` khóa chính `(attempt_id, question_version_id)`, ghi bằng upsert có điều kiện `seq` mới hơn (BR-EXM-05); **phân vùng theo thời gian**.
+- `attempt_answers` khóa chính `(attempt_id, question_version_id)`, ghi bằng upsert có điều kiện `seq` mới hơn (BR-EXM-05); **phân vùng băm theo `attempt_id`** (16 phân vùng) vì khóa chính phân vùng phải chứa cột phân vùng; dọn dữ liệu cũ bằng lưu trữ theo lượt, không xóa phân vùng thời gian.
 - `grading_records` **chỉ chèn thêm** (BR-EXM-12); điểm hiệu lực lấy bản mới nhất theo `(attempt_id, question_version_id)`. `attempts.score` là giá trị tổng hợp được tính lại từ đây.
 - `license_status` hỗ trợ BR-EXM-16.
+
+### 5.1 Tự tạo đề từ tệp
+```mermaid
+erDiagram
+  FILES ||--o{ IMPORT_JOBS : source_of
+  IMPORT_JOBS ||--o{ IMPORT_ITEMS : parsed_into
+  IMPORT_ITEMS }o--o| QUESTION_VERSIONS : becomes
+  IMPORT_JOBS ||--o| EXAMS : produces
+  IMPORT_JOBS {
+    uuid id PK
+    text kind
+    text status
+    jsonb settings
+    jsonb stats
+  }
+  IMPORT_ITEMS {
+    uuid id PK
+    uuid job_id FK
+    int position
+    jsonb raw_blocks
+    jsonb draft
+    jsonb answer_match
+    numeric confidence
+    text_array flags
+    text status
+  }
+```
+- `import_jobs.status`: `queued`, `parsing`, `needs_review`, `ready`, `committed`, `failed`, `cancelled`. `import_items.status`: `matched`, `needs_review`, `error`, `accepted`, `rejected`.
+- Đề tạo ra có `exam_versions.source_import_job_id` để truy nguồn. Chi tiết luồng ở `docs/04-api/03-exam-import.md`.
 
 ## 6. Cộng đồng
 ```mermaid
@@ -310,6 +339,7 @@ erDiagram
 | `idempotency_keys` | Lưu kết quả của thao tác ghi quan trọng theo `Idempotency-Key` |
 | `audit_logs` | Hành động nhạy cảm (ai, làm gì, trên đối tượng nào, trước/sau); chỉ chèn thêm, phân vùng |
 | `files` | Metadata tệp tải lên, trạng thái quét |
+| `media_assets` | Video ở dịch vụ ngoài (nhà cung cấp, id, trạng thái xử lý, thời lượng) |
 | `notifications` | Thông báo trong ứng dụng |
 | `settings` | Cấu hình (ngưỡng tuổi, cửa sổ hoàn tiền, giới hạn thiết bị...) có lịch sử thay đổi |
 
