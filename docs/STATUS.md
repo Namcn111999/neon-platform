@@ -3,7 +3,7 @@
 Cập nhật lần cuối: 2026-12-10
 
 ## Đã làm
-- **Giai đoạn 1, Phân tích** (bản nháp): tầm nhìn và phạm vi, 70+ yêu cầu chức năng có mã và ưu tiên, ma trận vai trò và quyền, 80+ quy tắc nghiệp vụ có mã BR, yêu cầu phi chức năng với số đo.
+- **Giai đoạn 1, Phân tích** (bản nháp): tầm nhìn và phạm vi, 92 yêu cầu chức năng có mã và ưu tiên, ma trận vai trò và quyền, 56 quy tắc nghiệp vụ có mã BR, yêu cầu phi chức năng với số đo.
 - **Giai đoạn 2, Thiết kế kiến trúc và dữ liệu** (bản nháp): kiến trúc hệ thống, luồng thanh toán/làm bài/video, chiến lược cache/hàng đợi/tìm kiếm, tư vấn hạ tầng, 11 ADR, mô hình miền và bất biến dữ liệu, lộ trình và rủi ro.
 
 ## Đang chờ
