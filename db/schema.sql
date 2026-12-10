@@ -288,15 +288,16 @@ CREATE UNIQUE INDEX ux_payment_provider_txn ON payments (provider, provider_txn_
 -- Bất biến 1: mỗi đơn chỉ có một payment thành công
 CREATE UNIQUE INDEX ux_one_success_per_order ON payments (order_id) WHERE status = 'succeeded';
 
-CREATE TABLE payment_events (                -- webhook thô, chống xử lý trùng
+CREATE TABLE payment_events (                -- webhook thô, chống xử lý trùng (không phân vùng vì cần UNIQUE toàn cục; dọn cột raw)
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   provider text NOT NULL,
   event_key text NOT NULL,
   payment_id uuid REFERENCES payments(id),
-  raw jsonb NOT NULL,
+  raw jsonb,
   signature_ok boolean NOT NULL,
   processed_at timestamptz,
   received_at timestamptz NOT NULL DEFAULT now(),
+  raw_purged_at timestamptz,                 -- sau 180 ngày xóa phần thô, giữ khóa chống trùng
   UNIQUE (provider, event_key)
 );
 
@@ -332,8 +333,8 @@ CREATE TABLE entitlements (                  -- ADR-10, tách khỏi đơn hàng
 CREATE INDEX ix_ent_lookup ON entitlements (beneficiary_id, product_id) WHERE revoked_at IS NULL;
 CREATE UNIQUE INDEX ux_ent_order_item ON entitlements (order_item_id) WHERE order_item_id IS NOT NULL;  -- cấp quyền idempotent
 
-CREATE TABLE lesson_progress (
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE lesson_progress (               -- bảng lớn nhất theo số dòng (người học x bài); phân vùng băm theo user
+  user_id uuid NOT NULL,
   lesson_key uuid NOT NULL,
   watched_seconds int NOT NULL DEFAULT 0,
   watched_ranges jsonb NOT NULL DEFAULT '[]',
@@ -341,7 +342,12 @@ CREATE TABLE lesson_progress (
   completed_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, lesson_key)
-);
+) PARTITION BY HASH (user_id);
+DO $$ BEGIN
+  FOR i IN 0..15 LOOP
+    EXECUTE format('CREATE TABLE lesson_progress_p%s PARTITION OF lesson_progress FOR VALUES WITH (MODULUS 16, REMAINDER %s)', i, i);
+  END LOOP;
+END $$;
 
 -- ============ 6. Thư viện tài liệu ============
 CREATE TABLE documents (
@@ -374,12 +380,14 @@ CREATE TABLE document_taxonomy (
   node_id uuid NOT NULL REFERENCES taxonomy_nodes(id),
   PRIMARY KEY (document_id, node_id)
 );
-CREATE TABLE document_downloads (            -- DOC-05, hạn mức tải mỗi ngày
-  id bigserial PRIMARY KEY,
-  document_id uuid NOT NULL REFERENCES documents(id),
-  user_id uuid NOT NULL REFERENCES users(id),
-  downloaded_at timestamptz NOT NULL DEFAULT now()
-);
+CREATE TABLE document_downloads (            -- DOC-05; phân vùng theo tháng, giữ 6 tháng
+  id bigserial,
+  document_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  downloaded_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (id, downloaded_at)
+) PARTITION BY RANGE (downloaded_at);
+CREATE TABLE document_downloads_default PARTITION OF document_downloads DEFAULT;
 CREATE INDEX ix_dl_user_day ON document_downloads (user_id, downloaded_at);
 ALTER TABLE lesson_files ADD CONSTRAINT fk_lf_doc FOREIGN KEY (document_id) REFERENCES documents(id);
 
@@ -489,6 +497,7 @@ END $$;
 
 CREATE TABLE grading_records (               -- BR-EXM-12: chỉ chèn thêm
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  seq bigint GENERATED ALWAYS AS IDENTITY,   -- thứ tự chèn; created_at có thể trùng khi cùng giao dịch
   attempt_id uuid NOT NULL REFERENCES attempts(id),
   question_version_id uuid NOT NULL REFERENCES question_versions(id),
   points numeric(6,2) NOT NULL CHECK (points >= 0),
@@ -501,13 +510,13 @@ CREATE TABLE grading_records (               -- BR-EXM-12: chỉ chèn thêm
   CHECK (points <= max_points),
   CHECK (method = 'auto' OR graded_by IS NOT NULL)
 );
-CREATE INDEX ix_grading_latest ON grading_records (attempt_id, question_version_id, created_at DESC);
+CREATE INDEX ix_grading_latest ON grading_records (attempt_id, question_version_id, seq DESC);
 CREATE TRIGGER trg_grading_append_only BEFORE UPDATE OR DELETE ON grading_records FOR EACH ROW EXECUTE FUNCTION forbid_change();
 
 -- Điểm hiệu lực: bản ghi mới nhất theo (attempt, question)
 CREATE VIEW effective_grades AS
 SELECT DISTINCT ON (attempt_id, question_version_id) attempt_id, question_version_id, points, max_points, method, created_at
-FROM grading_records ORDER BY attempt_id, question_version_id, created_at DESC, id DESC;
+FROM grading_records ORDER BY attempt_id, question_version_id, seq DESC;
 
 -- Bất biến 4: chặn sửa bản đã xuất bản
 CREATE OR REPLACE FUNCTION forbid_edit_published() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -616,16 +625,18 @@ CREATE TABLE moderation_actions (
 );
 
 -- ============ 10. Nền tảng ============
-CREATE TABLE outbox_events (                 -- ADR-04
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+CREATE TABLE outbox_events (                 -- ADR-04; phân vùng theo ngày, xóa phân vùng cũ thay vì DELETE
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
   type text NOT NULL,
   aggregate_id uuid,
   payload jsonb NOT NULL,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','failed')),
   attempts int NOT NULL DEFAULT 0,
   available_at timestamptz NOT NULL DEFAULT now(),
-  created_at timestamptz NOT NULL DEFAULT now()
-);
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+CREATE TABLE outbox_events_default PARTITION OF outbox_events DEFAULT;
 CREATE INDEX ix_outbox_pending ON outbox_events (available_at) WHERE status = 'pending';
 CREATE TABLE processed_events (
   consumer text NOT NULL,
@@ -633,6 +644,7 @@ CREATE TABLE processed_events (
   processed_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (consumer, event_id)
 );
+CREATE INDEX ix_processed_events_age ON processed_events (processed_at);  -- dọn theo tuổi
 CREATE TABLE idempotency_keys (
   key text NOT NULL,
   scope text NOT NULL,                       -- ví dụ user_id:endpoint
@@ -642,6 +654,7 @@ CREATE TABLE idempotency_keys (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (scope, key)
 );
+CREATE INDEX ix_idem_age ON idempotency_keys (created_at);  -- dọn khóa quá 24 giờ
 CREATE TABLE audit_logs (                    -- Bất biến 5; phân vùng theo tháng
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -657,15 +670,18 @@ CREATE TABLE audit_logs (                    -- Bất biến 5; phân vùng theo
 CREATE TABLE audit_logs_default PARTITION OF audit_logs DEFAULT;
 CREATE TRIGGER trg_audit_append_only BEFORE UPDATE OR DELETE ON audit_logs FOR EACH ROW EXECUTE FUNCTION forbid_change();
 CREATE INDEX ix_audit_object ON audit_logs (object_type, object_id, created_at DESC);
-CREATE TABLE notifications (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE notifications (                 -- phân vùng theo tháng, giữ 12 tháng
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  user_id uuid NOT NULL,
   type text NOT NULL,
   payload jsonb NOT NULL DEFAULT '{}',
   read_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
+  PRIMARY KEY (id, created_at)
+) PARTITION BY RANGE (created_at);
+CREATE TABLE notifications_default PARTITION OF notifications DEFAULT;
 CREATE INDEX ix_notif_user_unread ON notifications (user_id, created_at DESC) WHERE read_at IS NULL;
+CREATE INDEX ix_notif_user ON notifications (user_id, created_at DESC);
 CREATE TABLE settings (
   key text PRIMARY KEY,
   value jsonb NOT NULL,
@@ -683,5 +699,61 @@ INSERT INTO settings (key, value) VALUES
   ('doc_daily_download_limit', '30'),
   ('import_max_file_mb', '20'),
   ('import_auto_accept_confidence', '0.9');
+
+-- ============ 11. Quản lý phân vùng và dọn dữ liệu (chạy bởi tác vụ `scheduled`) ============
+-- Tạo phân vùng theo tháng cho bảng cha, từ tháng của p_from, p_months tháng liên tiếp. Chạy lại an toàn.
+CREATE OR REPLACE FUNCTION create_month_partitions(p_parent regclass, p_from date, p_months int) RETURNS int
+LANGUAGE plpgsql AS $$
+DECLARE d date := date_trunc('month', p_from)::date; n int := 0; nm text;
+BEGIN
+  FOR i IN 0..p_months-1 LOOP
+    nm := format('%s_%s', p_parent::text, to_char(d,'YYYYMM'));
+    IF to_regclass(nm) IS NULL THEN
+      EXECUTE format('CREATE TABLE %I PARTITION OF %s FOR VALUES FROM (%L) TO (%L)', nm, p_parent, d, (d + interval '1 month')::date);
+      n := n + 1;
+    END IF;
+    d := (d + interval '1 month')::date;
+  END LOOP;
+  RETURN n;
+END $$;
+
+-- Tạo phân vùng theo ngày (outbox_events).
+CREATE OR REPLACE FUNCTION create_day_partitions(p_parent regclass, p_from date, p_days int) RETURNS int
+LANGUAGE plpgsql AS $$
+DECLARE d date := p_from; n int := 0; nm text;
+BEGIN
+  FOR i IN 0..p_days-1 LOOP
+    nm := format('%s_%s', p_parent::text, to_char(d,'YYYYMMDD'));
+    IF to_regclass(nm) IS NULL THEN
+      EXECUTE format('CREATE TABLE %I PARTITION OF %s FOR VALUES FROM (%L) TO (%L)', nm, p_parent, d, d + 1);
+      n := n + 1;
+    END IF;
+    d := d + 1;
+  END LOOP;
+  RETURN n;
+END $$;
+
+-- Gỡ và xóa các phân vùng có cận trên cũ hơn p_before (mặc định bỏ qua phân vùng DEFAULT). Trả về số phân vùng đã xóa.
+-- Xóa cả phân vùng nhanh và không làm phình bảng, khác với DELETE hàng loạt.
+CREATE OR REPLACE FUNCTION drop_old_partitions(p_parent regclass, p_before timestamptz) RETURNS int
+LANGUAGE plpgsql AS $$
+DECLARE r record; ub timestamptz; n int := 0;
+BEGIN
+  FOR r IN SELECT c.oid::regclass AS child, pg_get_expr(c.relpartbound, c.oid) AS bound
+           FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid WHERE i.inhparent = p_parent LOOP
+    IF r.bound = 'DEFAULT' THEN CONTINUE; END IF;
+    ub := (regexp_match(r.bound, 'TO \(''([^'']+)''\)'))[1]::timestamptz;
+    IF ub <= p_before THEN EXECUTE format('DROP TABLE %s', r.child); n := n + 1; END IF;
+  END LOOP;
+  RETURN n;
+END $$;
+
+-- Phân vùng khởi tạo: tháng hiện tại và 3 tháng tới; outbox 7 ngày tới. Tác vụ định kỳ gọi lại hằng ngày.
+DO $$ BEGIN
+  PERFORM create_month_partitions('audit_logs', current_date, 4);
+  PERFORM create_month_partitions('notifications', current_date, 4);
+  PERFORM create_month_partitions('document_downloads', current_date, 4);
+  PERFORM create_day_partitions('outbox_events', current_date, 7);
+END $$;
 
 COMMIT;

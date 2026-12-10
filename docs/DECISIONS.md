@@ -16,6 +16,7 @@
 | D11 | Logo: chữ "neon" nét tròn, chữ o là nguyên tử có electron vàng; biểu tượng ứng dụng chữ n + chấm vàng; phong cách mềm (Nunito + Be Vietnam Pro, bo tròn lớn) | Chủ dự án duyệt, 2026-12-10 |
 | D12 | Tính năng **tự tạo đề thi từ tệp** Word/PDF; đề luôn là nháp, người dùng xem lại và chốt (BR-EXM-17..20, ADR-12) | Chủ dự án yêu cầu, 2026-12-10 |
 | D13 | Lược đồ CSDL: `db/schema.sql` (đã chạy thử trên PostgreSQL 16, có test bất biến); `attempt_answers` phân vùng băm theo `attempt_id` | Đề xuất, chờ duyệt cùng giai đoạn 4 |
+| D14 | Kiểm soát tăng trưởng dữ liệu: mọi danh sách phân trang có trần, khoảng thời gian bắt buộc, truy vấn có thời gian chờ, bảng lớn có phân vùng và vòng đời dọn dữ liệu (`docs/04-api/04-data-growth.md`); load test trên dữ liệu đúng quy mô là cổng phát hành | Chủ dự án yêu cầu, 2026-12-10 |
 
 ## Chờ chốt
 | # | Câu hỏi | Gợi ý |

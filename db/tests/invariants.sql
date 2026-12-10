@@ -51,6 +51,19 @@ INSERT INTO audit_logs (action,object_type) VALUES ('test','x');
 SELECT expect_fail('sửa nhật ký', $q$UPDATE audit_logs SET action='y'$q$);
 SELECT expect_fail('xóa nhật ký', $q$DELETE FROM audit_logs$q$);
 
+
+-- kiểm soát tăng trưởng dữ liệu: phân vùng và dọn dữ liệu cũ
+SELECT create_month_partitions('notifications', (current_date - interval '14 months')::date, 1);
+INSERT INTO notifications (user_id,type,created_at) VALUES ('00000000-0000-0000-0000-000000000002','t', now() - interval '14 months');
+INSERT INTO r VALUES ('thông báo cũ nằm đúng phân vùng riêng', (SELECT count(*)=1 FROM notifications_default) IS NOT TRUE AND (SELECT count(*)=1 FROM notifications WHERE created_at < now() - interval '13 months'));
+INSERT INTO r VALUES ('dọn phân vùng cũ xóa đúng 1 phân vùng', drop_old_partitions('notifications', now() - interval '12 months') = 1);
+INSERT INTO r VALUES ('thông báo cũ đã bị dọn', (SELECT count(*)=0 FROM notifications WHERE created_at < now() - interval '13 months'));
+INSERT INTO outbox_events (type,payload) VALUES ('OrderPaid','{}');
+INSERT INTO r VALUES ('outbox vào phân vùng ngày hiện tại', (SELECT count(*)=1 FROM outbox_events_default) IS NOT TRUE AND (SELECT count(*)=1 FROM outbox_events));
+INSERT INTO lesson_progress (user_id,lesson_key) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-0000000000f1');
+INSERT INTO r VALUES ('tiến độ học nằm trong bảng phân vùng băm', (SELECT count(*)=1 FROM lesson_progress));
+SELECT expect_fail('tiến độ trùng khóa', $q$INSERT INTO lesson_progress (user_id,lesson_key) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-0000000000f1')$q$);
+
 SELECT name, CASE WHEN ok THEN 'ĐẠT' ELSE 'HỎNG' END AS kq FROM r ORDER BY ok, name;
 SELECT CASE WHEN bool_and(ok) THEN 'TẤT CẢ ĐẠT' ELSE 'CÓ LỖI' END AS tong FROM r;
 ROLLBACK;

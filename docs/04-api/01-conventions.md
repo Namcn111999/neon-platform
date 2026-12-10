@@ -19,6 +19,8 @@
 Mã HTTP: 400 dữ liệu sai, 401 chưa đăng nhập, 403 không đủ quyền, 404 không có (cũng dùng khi không được phép biết là có), 409 xung đột trạng thái, 422 vi phạm quy tắc nghiệp vụ, 429 quá giới hạn, 5xx lỗi hệ thống. `code` ổn định để giao diện dịch sang tiếng Việt/Anh; `message` chỉ để gỡ lỗi.
 
 ## Phân trang và lọc
+**Giới hạn cứng** (chống dữ liệu lớn làm chết trang, xem `04-data-growth.md`): `limit` mặc định 20, tối đa 100; danh sách theo thời gian bắt buộc khoảng ngày (mặc định 30 ngày, tối đa 90). Truy vấn API bị hủy sau 5 giây.
+
 Danh sách lớn dùng con trỏ: `?limit=20&cursor=<opaque>` → `{ "items": [...], "nextCursor": "..."|null }`. Lọc theo tham số rõ tên (`?grade=9&topic=<slug>`); sắp xếp `?sort=-created_at`. Danh sách quản trị nhỏ có thể dùng `page`/`pageSize`.
 
 ## Idempotency

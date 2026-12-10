@@ -14,30 +14,30 @@
    "x": 0,
    "y": 320,
    "w": 1440,
-   "h": 900,
+   "h": 950,
    "title": "Thương hiệu Neon",
    "expand": "fill"
   },
   "Main.dc.html": {
    "x": 0,
-   "y": 1640,
+   "y": 1690,
    "w": 1440,
-   "h": 2860,
+   "h": 2650,
    "title": "Trang chủ",
    "expand": "fill",
    "is_interactive": true
   },
   "Courses.dc.html": {
    "x": 1520,
-   "y": 1640,
+   "y": 1690,
    "w": 1440,
-   "h": 1500,
+   "h": 1300,
    "title": "Danh sách khóa học",
    "expand": "fill"
   },
   "CourseDetail.dc.html": {
    "x": 3040,
-   "y": 1640,
+   "y": 1690,
    "w": 1440,
    "h": 2150,
    "title": "Chi tiết khóa học",
@@ -45,15 +45,15 @@
   },
   "Library.dc.html": {
    "x": 4560,
-   "y": 1640,
+   "y": 1690,
    "w": 1440,
-   "h": 1250,
+   "h": 1150,
    "title": "Thư viện tài liệu",
    "expand": "fill"
   },
   "Exams.dc.html": {
    "x": 6080,
-   "y": 1640,
+   "y": 1690,
    "w": 1440,
    "h": 1300,
    "title": "Kho đề thi HSG và ôn thi",
@@ -61,24 +61,24 @@
   },
   "Auth.dc.html": {
    "x": 0,
-   "y": 4920,
+   "y": 4760,
    "w": 1440,
-   "h": 1000,
+   "h": 1150,
    "title": "Đăng nhập, đăng ký, quên mật khẩu",
    "expand": "fill"
   },
   "Checkout.dc.html": {
    "x": 1520,
-   "y": 4920,
+   "y": 4760,
    "w": 1440,
-   "h": 1180,
+   "h": 1000,
    "title": "Giỏ hàng và thanh toán",
    "expand": "fill",
    "is_interactive": true
   },
   "PayResult.dc.html": {
    "x": 3040,
-   "y": 4920,
+   "y": 4760,
    "w": 1440,
    "h": 900,
    "title": "Kết quả thanh toán",
@@ -86,57 +86,57 @@
   },
   "StudentHome.dc.html": {
    "x": 0,
-   "y": 6520,
+   "y": 6330,
    "w": 1440,
-   "h": 1200,
+   "h": 1050,
    "title": "Bảng điều khiển học sinh",
    "expand": "fill"
   },
   "Lesson.dc.html": {
    "x": 1520,
-   "y": 6520,
+   "y": 6330,
    "w": 1440,
-   "h": 1250,
+   "h": 1500,
    "title": "Trình phát bài học",
    "expand": "fill",
    "is_interactive": true
   },
   "ExamTake.dc.html": {
    "x": 3040,
-   "y": 6520,
+   "y": 6330,
    "w": 1440,
-   "h": 1400,
+   "h": 1100,
    "title": "Làm bài thi",
    "expand": "fill",
    "is_interactive": true
   },
   "ExamResult.dc.html": {
    "x": 4560,
-   "y": 6520,
+   "y": 6330,
    "w": 1440,
-   "h": 1850,
+   "h": 1500,
    "title": "Kết quả và lời giải",
    "expand": "fill"
   },
   "Community.dc.html": {
    "x": 0,
-   "y": 8790,
+   "y": 8250,
    "w": 1440,
-   "h": 1200,
+   "h": 850,
    "title": "Cộng đồng hỏi đáp",
    "expand": "fill"
   },
   "Thread.dc.html": {
    "x": 1520,
-   "y": 8790,
+   "y": 8250,
    "w": 1440,
-   "h": 1100,
+   "h": 1200,
    "title": "Chi tiết thảo luận",
    "expand": "fill"
   },
   "Profile.dc.html": {
    "x": 3040,
-   "y": 8790,
+   "y": 8250,
    "w": 1440,
    "h": 1000,
    "title": "Hồ sơ và cài đặt",
@@ -144,132 +144,132 @@
   },
   "Parent.dc.html": {
    "x": 4560,
-   "y": 8790,
+   "y": 8250,
    "w": 1440,
-   "h": 1000,
+   "h": 850,
    "title": "Bảng điều khiển phụ huynh",
    "expand": "fill"
   },
   "TeacherHome.dc.html": {
    "x": 0,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 1000,
+   "h": 950,
    "title": "Bảng điều khiển giáo viên",
    "expand": "fill"
   },
   "CourseEditor.dc.html": {
    "x": 1520,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 1050,
+   "h": 800,
    "title": "Soạn khóa học",
    "expand": "fill"
   },
   "QuestionEditor.dc.html": {
    "x": 3040,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 1050,
+   "h": 1100,
    "title": "Ngân hàng và soạn câu hỏi",
    "expand": "fill"
   },
   "ExamBuilder.dc.html": {
    "x": 4560,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 1000,
+   "h": 800,
    "title": "Dựng đề theo ma trận",
    "expand": "fill"
   },
   "Grading.dc.html": {
    "x": 6080,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 950,
+   "h": 900,
    "title": "Chấm bài tự luận",
    "expand": "fill"
   },
   "LessonEditor.dc.html": {
    "x": 7600,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 1100,
+   "h": 900,
    "title": "Tạo bài giảng",
    "expand": "fill",
    "is_interactive": true
   },
   "DocUpload.dc.html": {
    "x": 9120,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 1000,
+   "h": 1100,
    "title": "Tải tài liệu lên",
    "expand": "fill",
    "is_interactive": true
   },
   "ExamImport.dc.html": {
    "x": 10640,
-   "y": 10410,
+   "y": 9870,
    "w": 1440,
-   "h": 1250,
+   "h": 1150,
    "title": "Tự tạo đề thi từ file",
    "expand": "fill",
    "is_interactive": true
   },
   "Moderation.dc.html": {
    "x": 0,
-   "y": 12080,
+   "y": 11440,
    "w": 1440,
-   "h": 950,
+   "h": 750,
    "title": "Hàng đợi kiểm duyệt",
    "expand": "fill"
   },
   "AdminHome.dc.html": {
    "x": 1520,
-   "y": 12080,
+   "y": 11440,
    "w": 1440,
-   "h": 900,
+   "h": 800,
    "title": "Quản trị: tổng quan",
    "expand": "fill"
   },
   "Orders.dc.html": {
    "x": 3040,
-   "y": 12080,
+   "y": 11440,
    "w": 1440,
-   "h": 850,
+   "h": 650,
    "title": "Đơn hàng và đối soát",
    "expand": "fill"
   },
   "RefundsCoupons.dc.html": {
    "x": 4560,
-   "y": 12080,
+   "y": 11440,
    "w": 1440,
-   "h": 800,
+   "h": 550,
    "title": "Hoàn tiền và mã giảm giá",
    "expand": "fill"
   },
   "UsersAudit.dc.html": {
    "x": 6080,
-   "y": 12080,
+   "y": 11440,
    "w": 1440,
-   "h": 800,
+   "h": 650,
    "title": "Người dùng, vai trò, nhật ký",
    "expand": "fill"
   },
   "AdminLibrary.dc.html": {
    "x": 7600,
-   "y": 12080,
+   "y": 11440,
    "w": 1440,
-   "h": 950,
+   "h": 700,
    "title": "Quản trị: tài liệu và đề thi",
    "expand": "fill"
   },
   "Mobile.dc.html": {
    "x": 0,
-   "y": 13450,
+   "y": 12660,
    "w": 1440,
-   "h": 1000,
+   "h": 800,
    "title": "Màn hình điện thoại",
    "expand": "fill"
   }
@@ -318,49 +318,49 @@
   },
   "row1": {
    "x": 0,
-   "y": 1390,
+   "y": 1440,
    "text": "Công khai",
    "kind": "title1",
    "maxW": 7520
   },
   "row2": {
    "x": 0,
-   "y": 4670,
+   "y": 4510,
    "text": "Tài khoản và thanh toán",
    "kind": "title1",
    "maxW": 4480
   },
   "row3": {
    "x": 0,
-   "y": 6270,
+   "y": 6080,
    "text": "Học sinh",
    "kind": "title1",
    "maxW": 6000
   },
   "row4": {
    "x": 0,
-   "y": 8540,
+   "y": 8000,
    "text": "Cộng đồng, hồ sơ và phụ huynh",
    "kind": "title1",
    "maxW": 6000
   },
   "row5": {
    "x": 0,
-   "y": 10160,
+   "y": 9620,
    "text": "Giáo viên",
    "kind": "title1",
    "maxW": 12080
   },
   "row6": {
    "x": 0,
-   "y": 11830,
+   "y": 11190,
    "text": "Vận hành, kiểm duyệt và tài chính",
    "kind": "title1",
    "maxW": 9040
   },
   "row7": {
    "x": 0,
-   "y": 13200,
+   "y": 12410,
    "text": "Điện thoại",
    "kind": "title1",
    "maxW": 1440
