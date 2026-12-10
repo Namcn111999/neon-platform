@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kết quả thách đấu</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="padding:32px 56px;display:flex;flex-direction:column;gap:20px;max-width:1100px;margin:0 auto">
+  <div class="row between"><a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="88" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a><a class="btn ghost" href="DuelLobby.dc.html">Về sảnh</a></div>
+  <div class="card col g16" style="align-items:center;text-align:center;padding:36px"><span class="badge b-ok" style="font-size:14px">Bạn thắng</span><div class="duel-head" style="width:100%;max-width:680px"><div class="col g8" style="align-items:center"><span class="avatar lg ">AN</span><b>Bạn</b><b class="num" style="font-size:40px">8</b></div><span class="vs">VS</span><div class="col g8" style="align-items:center"><span class="avatar lg ">LH</span><b>Lê Hà</b><b class="num" style="font-size:40px;color:var(--soft)">6</b></div></div><span class="muted">Thời gian trung bình mỗi câu: bạn 38 giây, Lê Hà 51 giây. Điểm xếp hạng +18.</span><div class="row g8"><a class="btn" href="DuelRoom.dc.html">Đấu lại</a><a class="btn ghost" href="DuelLobby.dc.html">Tìm đối thủ khác</a></div></div>
+  <div class="card col g12"><h3>Xem lại từng câu</h3><table class="tbl"><thead><tr><th>Câu</th><th>Bạn</th><th>Lê Hà</th><th>Đáp án đúng</th><th></th></tr></thead><tbody>
+  <tr><td class="num">1</td><td><span class="badge b-ok">Đúng · 24s</span></td><td><span class="badge b-ok">Đúng · 40s</span></td><td class="num">B</td><td></td></tr>
+  <tr><td class="num">2</td><td><span class="badge b-err">Sai · 51s</span></td><td><span class="badge b-ok">Đúng · 33s</span></td><td class="num">C</td><td><a href="Lesson.dc.html">Xem bài ôn</a></td></tr>
+  <tr><td class="num">3</td><td><span class="badge b-ok">Đúng · 30s</span></td><td><span class="badge b-err">Sai · 58s</span></td><td class="num">A</td><td></td></tr></tbody></table><span class="xs muted">Đáp án và lời giải chỉ hiện sau khi cả hai đã kết thúc.</span></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

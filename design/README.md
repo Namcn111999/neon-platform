@@ -27,4 +27,9 @@ Bản xem trước trực tuyến (canvas): https://claude.ai/artifact/EN1iQ2dqv
 | Cộng đồng, hồ sơ, phụ huynh | Community, Thread, Profile, Parent | COM, ACC-06, FAM |
 | Giáo viên | TeacherHome, CourseEditor, LessonEditor, QuestionEditor, ExamBuilder, DocUpload, ExamImport, Grading | CAT, EXM-05/09/14/18/19, DOC-07 |
 | Vận hành | AdminHome, AdminLibrary, Moderation, Orders, RefundsCoupons, UsersAudit | ADM, PAY, COM |
-| Điện thoại | Mobile (4 màn) | Web responsive |
+| Điện thoại | Mobile, MobileStudent2, MobileCompete, MobileParent, MobileTeacher (20 màn) | Web responsive |
+| Máy tính bảng | TabletStudent, TabletCompete, TabletTeacher, TabletParent (8 màn) | Web responsive |
+| Ôn thi chuyên | ChuyenHub, ChuyenPlan | CHU-01..03 |
+| Thách đấu | DuelLobby, DuelRoom, DuelResult | DUE-01..04 |
+| Thi 1-1 | LiveBook, LiveRoomStudent, LiveRoomTeacher, LiveFeedback, LiveSchedule | LIV-01..06 |
+| Bộ thành phần nền | Base (màu, chữ, nút, ô nhập, bảng, thông báo, trạng thái rỗng/tải/lỗi, điểm ngắt) | Toàn bộ |

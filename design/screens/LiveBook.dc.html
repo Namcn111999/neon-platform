@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đặt phòng thi 1-1</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng học sinh">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="88" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="StudentHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="Lesson.dc.html"><span class="ic ic-play"></span>Khóa của tôi</a>
+    <a class="it" href="Exams.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it" href="ChuyenHub.dc.html"><span class="ic ic-flag"></span>Ôn thi chuyên</a>
+    <a class="it on" href="DuelLobby.dc.html"><span class="ic ic-user"></span>Thách đấu và thi 1-1</a>
+    <a class="it" href="Library.dc.html"><span class="ic ic-file"></span>Tài liệu</a>
+    <a class="it" href="Community.dc.html"><span class="ic ic-chat"></span>Cộng đồng</a>
+    <div class="grp">Tài khoản</div>
+    <a class="it" href="Profile.dc.html"><span class="ic ic-wallet"></span>Đơn hàng</a>
+    <a class="it" href="Profile.dc.html"><span class="ic ic-sliders"></span>Cài đặt</a>
+    <div class="me"><span class="avatar">AN</span><div class="col g4"><b class="sm">Nguyễn Văn An</b><span class="xs muted">Học sinh · Lớp 9</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><a class="sm" href="DuelLobby.dc.html">← Thách đấu và thi 1-1</a><h1 style="font-size:30px">Đặt phòng thi trực tiếp 1-1</h1><p class="muted">Một giáo viên, một học sinh, qua video, có nhận xét ngay.</p></div></div>
+    <div class="two"><div class="l col g16" style="flex:1 1 600px">
+      <div class="card col g16"><h3>1. Hình thức</h3><div class="row g16 wrap"><div class="card hl col g4" style="flex:1 1 240px;box-shadow:none"><b>Vấn đáp</b><span class="sm muted">20 phút · giáo viên hỏi, bạn trả lời bằng lời và viết</span></div><div class="card col g4" style="flex:1 1 240px;box-shadow:none"><b>Làm đề có giám sát</b><span class="sm muted">45 phút · làm đề, giáo viên theo dõi và chấm ngay</span></div></div></div>
+      <div class="card col g16"><h3>2. Giáo viên</h3><div class="row g16 wrap"><div class="row g12 card hl" style="flex:1 1 240px;box-shadow:none"><span class="avatar">GA</span><div><b>Giáo viên A</b><div class="xs muted">Chuyên luyện thi chuyên · 4,9 sao</div></div></div><div class="row g12 card" style="flex:1 1 240px;box-shadow:none"><span class="avatar">GB</span><div><b>Giáo viên B</b><div class="xs muted">Hóa hữu cơ · 4,8 sao</div></div></div></div></div>
+      <div class="card col g16"><h3>3. Chọn giờ</h3><div class="row g8 wrap"><span class="chip">T2 14/12</span><span class="chip on">T4 16/12</span><span class="chip">T6 18/12</span><span class="chip">CN 20/12</span></div>
+        <div class="row g12 wrap" style="gap:12px"><sc-for list="{{slots}}" as="s" hint-placeholder-count="6"><button class="{{s.cls}}" onClick="{{s.pick}}" style="font:inherit;cursor:pointer;min-width:110px">{{s.t}}</button></sc-for></div><span class="xs muted">Giờ theo múi giờ của bạn. Hủy miễn phí trước 12 giờ.</span></div>
+      <div class="card col g12"><h3>4. Kiểm tra thiết bị</h3><div class="row g16 wrap"><span class="badge b-ok"><span class="ic ic-check sm"></span>Camera</span><span class="badge b-ok"><span class="ic ic-check sm"></span>Micro</span><span class="badge b-warn">Mạng: nên dùng Wi-Fi</span></div></div></div>
+    <aside class="r col g16" style="flex:0 1 340px;min-width:280px"><div class="card col g12"><h3>Tóm tắt</h3><div class="row between"><span>Vấn đáp 20 phút</span><b class="num">150.000đ</b></div><div class="row between"><span>Giáo viên A</span><span class="sm muted">T4 16/12</span></div><div class="row between"><span>Giờ</span><b class="num">{{picked}}</b></div><hr class="divider"><div class="row between"><b>Tổng</b><b class="num" style="font-size:20px">150.000đ</b></div><a class="btn block" href="Checkout.dc.html">Đặt lịch và thanh toán</a><span class="xs muted">Phòng mở trước giờ hẹn 10 phút. Nhắc lịch qua email và thông báo.</span></div><div class="callout c-info"><span class="ic ic-shield sm"></span><div>Buổi thi chỉ ghi hình khi cả hai đồng ý. Phụ huynh của học sinh dưới 16 tuổi được thông báo.</div></div></aside></div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={sel:'19:30'}; }
+  renderVals(){ const T=[['18:00',0],['18:30',1],['19:00',0],['19:30',0],['20:00',0],['20:30',0]]; const s=this.state;
+    return { slots:T.map(([t,off])=>({t, cls: off?'slot off': (s.sel===t?'slot on':'slot'), pick:()=>{ if(!off) this.setState({sel:t}); }})), picked:s.sel }; } }
+</script>
+</body>
+</html>

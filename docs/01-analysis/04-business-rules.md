@@ -90,3 +90,19 @@
 | BR-SEC-04 | Mọi tải lên: kiểm loại thật của tệp, giới hạn dung lượng, quét virus, lưu ngoài thư mục web, đặt tên ngẫu nhiên. |
 | BR-SEC-05 | Hành động nhạy cảm (mục 5 của `03-roles-permissions.md`) ghi audit log không sửa được. |
 | BR-SEC-06 | Dữ liệu cá nhân: thu thập tối thiểu, có thời hạn lưu giữ, hỗ trợ xuất và xóa theo yêu cầu. |
+
+## Thi thời gian thực (RTM)
+| ID | Quy tắc |
+|---|---|
+| BR-RTM-01 | Thách đấu: máy chủ quyết định thời điểm phát câu hỏi và tính `answered_ms`; đồng hồ máy khách chỉ để hiển thị. |
+| BR-RTM-02 | Đáp án và điểm từng câu của người kia chỉ lộ sau khi cả hai đã chốt câu đó. |
+| BR-RTM-03 | Lời mời thách đấu hết hạn sau 24 giờ; hết hạn hoặc bị từ chối thì không tính xếp hạng. |
+| BR-RTM-04 | Mất kết nối quá 30 giây giữa trận: bên mất kết nối bị xử thua. Nối lại trong 30 giây thì tiếp tục. |
+| BR-RTM-05 | Điểm trận: đúng cộng điểm cơ bản, nhanh hơn cộng thêm; hòa thì so tổng thời gian. Công thức cụ thể là mở (C15). |
+| BR-RTM-06 | Xếp hạng tuần chỉ tính trận `ranked`; hai người đấu nhau quá 3 lần mỗi ngày thì từ trận thứ 4 không tính hạng (chống đẩy điểm). |
+| BR-RTM-07 | Buổi 1-1 với học sinh dưới ngưỡng tuổi cần phụ huynh đồng ý trước giờ thi; không có thì buổi không bắt đầu. |
+| BR-RTM-08 | Ghi hình cần đồng ý của học sinh và, nếu dưới tuổi, của phụ huynh; mặc định tắt. File ghi hình chỉ học sinh, giáo viên, phụ huynh liên kết và quản trị (có audit) xem được, tự xóa sau 90 ngày. |
+| BR-RTM-09 | Một giáo viên hoặc một học sinh không thể có hai buổi còn hiệu lực chồng giờ (ràng buộc ở CSDL). |
+| BR-RTM-10 | Hủy trước giờ thi từ 24 giờ: hoàn đủ. Dưới 24 giờ: hoàn một phần theo cấu hình. Giáo viên vắng hoặc lỗi hệ thống: hoàn đủ và đặt lại ưu tiên. Học sinh vắng không báo: không hoàn. |
+| BR-RTM-11 | Điểm buổi 1-1 chấm theo barem của giáo viên, ghi lại từng tiêu chí; sau khi chốt chỉ sửa qua quy trình khiếu nại có audit. |
+| BR-RTM-12 | Mọi sự kiện trong phòng (vào, rời, mất kết nối, gửi câu hỏi) ghi vào nhật ký chỉ thêm để phục vụ khiếu nại. |

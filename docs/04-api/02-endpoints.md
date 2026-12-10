@@ -118,3 +118,22 @@ Cột **Quyền**: `public` công khai; `auth` đã đăng nhập; còn lại l�
 
 ## Tác vụ nền (không phải endpoint)
 `critical`: cấp entitlement sau thanh toán, tự nộp bài hết giờ. `default`: email, chỉ mục tìm kiếm, tổng hợp tiến độ. `bulk`: **tách đề từ tệp**, chấm lại hàng loạt, xuất dữ liệu. `scheduled`: đối soát, hết hạn đơn, nhắc gia hạn, dọn dữ liệu.
+
+## Ôn thi chuyên và thi thời gian thực
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /chuyen/schools`, `GET /chuyen/schools/:slug/exams` | công khai | Trường và đề theo năm (ChuyenHub), phân trang |
+| `GET|POST /me/study-plan`, `PATCH /me/study-plan/items/:id` | học sinh | Kế hoạch theo tuần (ChuyenPlan) |
+| `POST /duels`, `GET /duels?status=`, `GET /duels/:id` | học sinh | Tạo, xem; mỗi người tối đa 5 lời mời chờ |
+| `POST /duels/:id/accept|decline|forfeit` | học sinh | |
+| `GET /duels/leaderboard?week=` | học sinh | Cache 60 giây, tối đa 100 dòng |
+| `GET /live/teachers/:id/slots?from&to` | học sinh | Cửa sổ tối đa 14 ngày |
+| `POST /live/sessions`, `GET /live/sessions` | học sinh, giáo viên | Đặt lịch; kèm Idempotency-Key và đơn hàng nếu có phí |
+| `POST /live/sessions/:id/confirm|decline|cancel` | giáo viên, học sinh | Theo BR-RTM-10 |
+| `POST /live/sessions/:id/guardian-consent` | phụ huynh | Kèm lựa chọn ghi hình |
+| `POST /live/sessions/:id/join` | tham gia | Trả token phòng ngắn hạn của nhà cung cấp video |
+| `PUT /live/sessions/:id/scores`, `POST /live/sessions/:id/finish` | giáo viên | Chấm barem, kết thúc |
+| `GET|PUT /me/live-availability` | giáo viên | Khung giờ rảnh hằng tuần |
+
+### Sự kiện WebSocket (namespace `/rt`)
+Máy khách gửi: `duel:answer {duelId, position, answer}`, `duel:ready`, `live:question:next`, `live:chat`. Máy chủ phát: `duel:question {position, deadlineAt}`, `duel:progress {self, opponent}` (không kèm đáp án), `duel:result`, `duel:opponent-disconnected {graceUntil}`, `live:state`, `live:timer`. Mọi sự kiện kèm `serverTime` để đồng bộ đồng hồ; mỗi kết nối xác thực bằng cookie, mỗi người tối đa 3 kết nối.

@@ -217,3 +217,5 @@ Edge (WAF, rate limit) → ứng dụng (xác thực, guard, policy, kiểm đ�
 | ADR-11 | Cookie HttpOnly + token xoay vòng, cùng tên miền gốc | Giảm rủi ro XSS đánh cắp token | Cần cấu hình CORS/cookie cẩn thận |
 | ADR-12 | Đề tạo từ tệp luôn là nháp, người duyệt chốt | Đáp án sai gây hại trực tiếp; tách tệp không thể hoàn hảo | Thêm bước xem lại; bù bằng hàng chờ có độ tin cậy và cờ |
 | ADR-13 | Xử lý tệp (đề, OCR) ở worker biệt lập, không chạy trong API | Tệp không tin cậy, tốn CPU/RAM, rủi ro bảo mật | Thêm một image và hàng đợi riêng |
+| ADR-14 | Cổng WebSocket (NestJS + Redis adapter) cho thách đấu và trạng thái phòng 1-1; trạng thái trận giữ ở Redis, kết quả ghi PostgreSQL khi kết thúc | Độ trễ thấp, mở rộng ngang, đồng hồ do máy chủ | Phải xử lý nối lại và khóa phân tán; cần kiểm thử tải riêng |
+| ADR-15 | Video 1-1 qua nhà cung cấp WebRTC được quản lý (ứng viên: LiveKit Cloud, Daily, Agora), không tự dựng máy chủ media | Tránh vận hành TURN/SFU; ghi hình có sẵn | Chi phí theo phút, phụ thuộc nhà cung cấp; chọn ở C16 |

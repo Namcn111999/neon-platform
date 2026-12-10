@@ -64,6 +64,26 @@ INSERT INTO lesson_progress (user_id,lesson_key) VALUES ('00000000-0000-0000-000
 INSERT INTO r VALUES ('tiến độ học nằm trong bảng phân vùng băm', (SELECT count(*)=1 FROM lesson_progress));
 SELECT expect_fail('tiến độ trùng khóa', $q$INSERT INTO lesson_progress (user_id,lesson_key) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-0000000000f1')$q$);
 
+
+-- thi thời gian thực
+INSERT INTO users (id,email,display_name,status) VALUES ('00000000-0000-0000-0000-0000000000aa','hs2@x.vn','HS2','active');
+INSERT INTO duels (id,challenger_id,opponent_id,invite_expires_at) VALUES ('00000000-0000-0000-0000-0000000000d1','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',now()+interval '1 day');
+SELECT expect_fail('thách đấu chính mình', $q$INSERT INTO duels (challenger_id,opponent_id,invite_expires_at) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000002',now())$q$);
+SELECT expect_fail('người thắng ngoài trận', $q$INSERT INTO duels (challenger_id,opponent_id,invite_expires_at,winner_id) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',now(),'00000000-0000-0000-0000-0000000000ff')$q$);
+SELECT expect_fail('trận bỏ cuộc thiếu người bỏ', $q$INSERT INTO duels (challenger_id,opponent_id,invite_expires_at,status,finished_at) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',now(),'forfeited',now())$q$);
+INSERT INTO duel_questions VALUES ('00000000-0000-0000-0000-0000000000d1',1,'00000000-0000-0000-0000-0000000000c2');
+INSERT INTO duel_answers (duel_id,position,user_id,answer,is_correct,answered_ms) VALUES ('00000000-0000-0000-0000-0000000000d1',1,'00000000-0000-0000-0000-000000000002','{}',true,4200);
+SELECT expect_fail('trả lời hai lần một câu', $q$INSERT INTO duel_answers (duel_id,position,user_id,is_correct,answered_ms) VALUES ('00000000-0000-0000-0000-0000000000d1',1,'00000000-0000-0000-0000-000000000002',false,100)$q$);
+SELECT expect_fail('sửa đáp án đã chốt', $q$UPDATE duel_answers SET is_correct=false$q$);
+INSERT INTO live_sessions (id,teacher_id,student_id,kind,scheduled_at,ends_at) VALUES ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','oral','2030-01-01 12:00+00','2030-01-01 12:20+00');
+SELECT expect_fail('trùng giờ giáo viên', $q$INSERT INTO live_sessions (teacher_id,student_id,kind,scheduled_at,ends_at) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-0000000000aa','oral','2030-01-01 12:10+00','2030-01-01 12:30+00')$q$);
+INSERT INTO live_sessions (teacher_id,student_id,kind,scheduled_at,ends_at) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-0000000000aa','oral','2030-01-01 12:20+00','2030-01-01 12:40+00');
+INSERT INTO r VALUES ('buổi liền kề không bị coi là trùng', (SELECT count(*)=2 FROM live_sessions));
+SELECT expect_fail('ghi hình khi chưa đủ đồng ý', $q$INSERT INTO live_sessions (teacher_id,student_id,kind,scheduled_at,ends_at,recording_file_id,record_consent_student) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','oral','2030-02-01 12:00+00','2030-02-01 12:20+00',gen_random_uuid(),true)$q$);
+SELECT expect_fail('thi giám sát thiếu đề', $q$INSERT INTO live_sessions (teacher_id,student_id,kind,scheduled_at,ends_at) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','proctored_exam','2030-03-01 12:00+00','2030-03-01 12:20+00')$q$);
+SELECT expect_fail('điểm vượt tối đa', $q$INSERT INTO live_session_scores VALUES ('00000000-0000-0000-0000-0000000000e1','Kiến thức',5,4,NULL)$q$);
+SELECT expect_fail('hai kế hoạch học cùng lúc', $q$INSERT INTO study_plans (user_id,exam_date) VALUES ('00000000-0000-0000-0000-000000000002','2031-06-01'),('00000000-0000-0000-0000-000000000002','2031-06-02')$q$);
+
 SELECT name, CASE WHEN ok THEN 'ĐẠT' ELSE 'HỎNG' END AS kq FROM r ORDER BY ok, name;
 SELECT CASE WHEN bool_and(ok) THEN 'TẤT CẢ ĐẠT' ELSE 'CÓ LỖI' END AS tong FROM r;
 ROLLBACK;

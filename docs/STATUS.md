@@ -9,7 +9,10 @@ Cập nhật lần cuối: 2026-12-10 (cuối ngày)
 - **Giai đoạn 3, Thiết kế UX/UI** (bản xem trước đã có, chờ duyệt chính thức): 32 màn hình, hệ thống thiết kế, thương hiệu Neon (`design/`).
 - **Giai đoạn 4, Thiết kế API và dữ liệu** (bản nháp): `db/schema.sql` (chạy được trên PostgreSQL 16, kèm `db/tests/invariants.sql` kiểm 23 kiểm tra (bất biến và phân vùng)), quy ước và danh sách endpoint v1 (`docs/04-api/`), thiết kế tự tạo đề từ tệp, **kiểm soát tăng trưởng dữ liệu** (phân vùng, vòng đời, ngân sách truy vấn; `04-data-growth.md`).
 
+- **Bổ sung theo yêu cầu mới (D15, D16)**: bộ thành phần nền; điện thoại và máy tính bảng cho học sinh, phụ huynh, giáo viên; khu ôn thi chuyên; thách đấu; thi 1-1 giáo viên và học sinh (tổng 51 bảng thiết kế). Thêm yêu cầu nhóm L, quy tắc BR-RTM-01..12, ADR-14/15, 11 bảng mới trong `db/schema.sql` (kiểm 36 bất biến, đạt), endpoint và sự kiện WebSocket.
+
 ## Đang chờ
+- Chốt C15 đến C18 (công thức điểm thách đấu, nhà cung cấp video, giá buổi 1-1, ghi hình và tuổi).
 - Chủ dự án duyệt phân tích và kiến trúc (xem các mục "Chờ chốt" trong `DECISIONS.md`, nhất là C1 đến C4, C9).
 - Chưa đẩy được lên GitHub từ Claude vì connector GitHub bị quản trị viên tổ chức tắt; chủ dự án tự push.
 

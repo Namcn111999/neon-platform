@@ -7,6 +7,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- gen_random_uuid() dự phòng, digest()
 CREATE EXTENSION IF NOT EXISTS citext;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS btree_gist; -- chống trùng lịch giáo viên/học sinh
 
 -- ============ 0. Hàm dùng chung ============
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -92,7 +93,7 @@ CREATE TABLE guardian_consents (             -- ACC-07
 CREATE TABLE files (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid REFERENCES users(id),
-  purpose text NOT NULL CHECK (purpose IN ('avatar','document','lesson_attachment','exam_import','question_image','cover')),
+  purpose text NOT NULL CHECK (purpose IN ('avatar','document','lesson_attachment','exam_import','question_image','cover','live_recording')),
   storage_key text NOT NULL UNIQUE,
   original_name text NOT NULL,
   mime text NOT NULL,
@@ -118,7 +119,7 @@ CREATE TABLE media_assets (                  -- video ở dịch vụ ngoài (AD
 CREATE TABLE taxonomy_nodes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   parent_id uuid REFERENCES taxonomy_nodes(id),
-  kind text NOT NULL CHECK (kind IN ('level','grade','topic','exam_type')),
+  kind text NOT NULL CHECK (kind IN ('level','grade','topic','exam_type','school')),
   slug text NOT NULL,
   name text NOT NULL,
   position int NOT NULL DEFAULT 0,
@@ -747,6 +748,154 @@ BEGIN
   END LOOP;
   RETURN n;
 END $$;
+
+-- ========== Thi thời gian thực và ôn thi chuyên (R5) ==========
+-- Thách đấu học sinh với học sinh. Bộ câu hỏi cố định lúc tạo trận; đáp án của người kia không lộ trước khi cả hai chốt.
+CREATE TABLE duels (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  challenger_id uuid NOT NULL REFERENCES users(id),
+  opponent_id uuid NOT NULL REFERENCES users(id),
+  topic_node_id uuid REFERENCES taxonomy_nodes(id),
+  question_count smallint NOT NULL DEFAULT 10 CHECK (question_count BETWEEN 5 AND 30),
+  seconds_per_question smallint NOT NULL DEFAULT 30 CHECK (seconds_per_question BETWEEN 10 AND 120),
+  status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited','declined','expired','in_progress','finished','forfeited','cancelled')),
+  invite_expires_at timestamptz NOT NULL,
+  started_at timestamptz,
+  finished_at timestamptz,
+  winner_id uuid REFERENCES users(id),
+  forfeited_by uuid REFERENCES users(id),
+  ranked boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (challenger_id <> opponent_id),
+  CHECK (winner_id IS NULL OR winner_id IN (challenger_id, opponent_id)),
+  CHECK (forfeited_by IS NULL OR forfeited_by IN (challenger_id, opponent_id)),
+  CHECK (status NOT IN ('finished','forfeited') OR finished_at IS NOT NULL),
+  CHECK (status <> 'forfeited' OR forfeited_by IS NOT NULL)
+);
+CREATE INDEX duels_challenger_idx ON duels (challenger_id, created_at DESC);
+CREATE INDEX duels_opponent_idx ON duels (opponent_id, created_at DESC);
+CREATE INDEX duels_expire_idx ON duels (invite_expires_at) WHERE status = 'invited';
+
+CREATE TABLE duel_questions (
+  duel_id uuid NOT NULL REFERENCES duels(id) ON DELETE CASCADE,
+  position smallint NOT NULL CHECK (position >= 1),
+  question_version_id uuid NOT NULL REFERENCES question_versions(id),
+  PRIMARY KEY (duel_id, position)
+);
+
+CREATE TABLE duel_answers (                   -- mỗi người một lần mỗi câu; không sửa sau khi chốt
+  duel_id uuid NOT NULL,
+  position smallint NOT NULL,
+  user_id uuid NOT NULL REFERENCES users(id),
+  answer jsonb,
+  is_correct boolean NOT NULL,
+  answered_ms int NOT NULL CHECK (answered_ms >= 0),   -- do máy chủ tính từ lúc phát câu hỏi
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (duel_id, position, user_id),
+  FOREIGN KEY (duel_id, position) REFERENCES duel_questions(duel_id, position) ON DELETE CASCADE
+);
+CREATE TRIGGER trg_duel_answers_append_only BEFORE UPDATE OR DELETE ON duel_answers FOR EACH ROW EXECUTE FUNCTION forbid_change();
+
+CREATE TABLE duel_ratings (                   -- bảng xếp hạng theo tuần; chỉ trận hợp lệ (ranked) mới cộng
+  user_id uuid NOT NULL REFERENCES users(id),
+  week_start date NOT NULL,
+  points int NOT NULL DEFAULT 0,
+  wins int NOT NULL DEFAULT 0 CHECK (wins >= 0),
+  losses int NOT NULL DEFAULT 0 CHECK (losses >= 0),
+  PRIMARY KEY (user_id, week_start)
+);
+CREATE INDEX duel_ratings_rank_idx ON duel_ratings (week_start, points DESC);
+
+-- Khung giờ rảnh hằng tuần của giáo viên
+CREATE TABLE live_availability (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  teacher_id uuid NOT NULL REFERENCES users(id),
+  weekday smallint NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+  start_time time NOT NULL,
+  end_time time NOT NULL,
+  CHECK (end_time > start_time)
+);
+CREATE INDEX live_availability_teacher_idx ON live_availability (teacher_id, weekday);
+
+-- Buổi thi trực tiếp 1-1 giáo viên và học sinh
+CREATE TABLE live_sessions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  teacher_id uuid NOT NULL REFERENCES users(id),
+  student_id uuid NOT NULL REFERENCES users(id),
+  kind text NOT NULL CHECK (kind IN ('oral','proctored_exam')),
+  exam_id uuid REFERENCES exams(id),
+  scheduled_at timestamptz NOT NULL,
+  ends_at timestamptz NOT NULL,
+  status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested','confirmed','in_progress','completed','declined','cancelled','no_show_student','no_show_teacher')),
+  order_id uuid REFERENCES orders(id),
+  guardian_consented_at timestamptz,            -- bắt buộc với học sinh dưới ngưỡng tuổi (BR-RTM-07)
+  record_consent_student boolean NOT NULL DEFAULT false,
+  record_consent_guardian boolean NOT NULL DEFAULT false,
+  recording_file_id uuid,
+  recording_expires_at timestamptz,
+  room_ref text,                                -- mã phòng ở nhà cung cấp video
+  started_at timestamptz,
+  ended_at timestamptz,
+  total_score numeric(5,2),
+  max_score numeric(5,2),
+  teacher_comment text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (teacher_id <> student_id),
+  CHECK (ends_at > scheduled_at),
+  CHECK (kind <> 'proctored_exam' OR exam_id IS NOT NULL),
+  CHECK (total_score IS NULL OR (max_score IS NOT NULL AND total_score BETWEEN 0 AND max_score)),
+  CHECK (recording_file_id IS NULL OR (record_consent_student AND record_consent_guardian)),
+  CHECK (status <> 'completed' OR ended_at IS NOT NULL),
+  -- một giáo viên và một học sinh không có hai buổi còn hiệu lực chồng giờ
+  EXCLUDE USING gist (teacher_id WITH =, tstzrange(scheduled_at, ends_at) WITH &&) WHERE (status IN ('requested','confirmed','in_progress')),
+  EXCLUDE USING gist (student_id WITH =, tstzrange(scheduled_at, ends_at) WITH &&) WHERE (status IN ('requested','confirmed','in_progress'))
+);
+CREATE INDEX live_sessions_teacher_idx ON live_sessions (teacher_id, scheduled_at);
+CREATE INDEX live_sessions_student_idx ON live_sessions (student_id, scheduled_at DESC);
+
+CREATE TABLE live_session_scores (            -- chấm theo barem
+  session_id uuid NOT NULL REFERENCES live_sessions(id) ON DELETE CASCADE,
+  criterion text NOT NULL,
+  score numeric(4,2) NOT NULL CHECK (score >= 0),
+  max_score numeric(4,2) NOT NULL CHECK (max_score > 0),
+  note text,
+  PRIMARY KEY (session_id, criterion),
+  CHECK (score <= max_score)
+);
+
+CREATE TABLE live_session_events (             -- vào, rời, mất kết nối, gửi câu hỏi; dùng khi có khiếu nại
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  session_id uuid NOT NULL REFERENCES live_sessions(id) ON DELETE CASCADE,
+  user_id uuid REFERENCES users(id),
+  type text NOT NULL,
+  payload jsonb NOT NULL DEFAULT '{}',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX live_session_events_idx ON live_session_events (session_id, id);
+CREATE TRIGGER trg_live_events_append_only BEFORE UPDATE OR DELETE ON live_session_events FOR EACH ROW EXECUTE FUNCTION forbid_change();
+
+-- Kế hoạch ôn thi chuyên theo tuần
+CREATE TABLE study_plans (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id),
+  target_school_id uuid REFERENCES taxonomy_nodes(id),   -- kind = 'school'
+  exam_date date NOT NULL,
+  weekly_hours smallint NOT NULL DEFAULT 6 CHECK (weekly_hours BETWEEN 1 AND 40),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused','done')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX study_plans_one_active ON study_plans (user_id) WHERE status = 'active';
+CREATE TABLE study_plan_items (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  plan_id uuid NOT NULL REFERENCES study_plans(id) ON DELETE CASCADE,
+  week_no smallint NOT NULL CHECK (week_no >= 1),
+  title text NOT NULL,
+  ref_type text CHECK (ref_type IN ('lesson','exam','document','live_session')),
+  ref_id uuid,
+  done_at timestamptz,
+  CHECK ((ref_type IS NULL) = (ref_id IS NULL))
+);
+CREATE INDEX study_plan_items_idx ON study_plan_items (plan_id, week_no);
 
 -- Phân vùng khởi tạo: tháng hiện tại và 3 tháng tới; outbox 7 ngày tới. Tác vụ định kỳ gọi lại hằng ngày.
 DO $$ BEGIN

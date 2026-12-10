@@ -141,3 +141,20 @@ Mức ưu tiên: **M** (Must, bắt buộc cho phát hành đó), **S** (Should)
 | SRC-01 | Tìm khóa học, bài, tài liệu theo từ khóa, bỏ qua dấu và chịu lỗi gõ | M | R1 |
 | SRC-02 | Lọc theo cấp, lớp, chuyên đề, dạng thi, giá, giáo viên | M | R1 |
 | SRC-03 | Tìm câu hỏi và thảo luận (chỉ nội dung người dùng có quyền xem) | S | R2 |
+
+## L. Ôn thi chuyên và thi thời gian thực (CHU, DUE, LIV)
+| ID | Yêu cầu | Ưu | R |
+|---|---|---|---|
+| CHU-01 | Trung tâm ôn thi vào lớp 10 chuyên: lộ trình 5 giai đoạn, đề theo trường, chủ đề yếu | M | R5 |
+| CHU-02 | Học sinh đặt trường mục tiêu và ngày thi; hệ thống gợi ý kế hoạch học theo tuần, tick hoàn thành | S | R5 |
+| CHU-03 | Kho đề chuyên lọc theo trường và năm, dùng chung cơ chế đề thi hiện có | M | R5 |
+| DUE-01 | Học sinh thách đấu học sinh khác (chọn chủ đề, số câu, thời gian mỗi câu); người kia nhận hoặc từ chối trong hạn | M | R5 |
+| DUE-02 | Hai người cùng làm một bộ câu, hiện tiến độ của nhau nhưng không lộ đáp án; điểm tính theo đúng và nhanh | M | R5 |
+| DUE-03 | Bảng xếp hạng tuần, chỉ tính trận hợp lệ | S | R5 |
+| DUE-04 | Mất kết nối được nối lại; bỏ cuộc hoặc mất kết nối quá 30 giây thì xử thua | M | R5 |
+| LIV-01 | Học sinh đặt buổi thi 1-1 (vấn đáp hoặc làm đề có giám sát) vào khung giờ rảnh của giáo viên, có thể phải thanh toán | M | R5 |
+| LIV-02 | Giáo viên khai báo khung giờ rảnh, nhận hoặc đề nghị giờ khác | M | R5 |
+| LIV-03 | Phòng video hai chiều, đẩy câu hỏi, đồng hồ, chấm theo barem và nhận xét trong buổi | M | R5 |
+| LIV-04 | Ghi hình chỉ khi học sinh và phụ huynh (nếu dưới tuổi) đều đồng ý; tự xóa sau thời hạn | M | R5 |
+| LIV-05 | Phụ huynh đồng ý hoặc từ chối buổi thi của con; nhận kết quả | M | R5 |
+| LIV-06 | Hủy, vắng mặt và hoàn tiền theo quy tắc rõ ràng | M | R5 |

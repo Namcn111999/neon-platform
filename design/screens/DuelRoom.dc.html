@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phòng đấu</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height:100%;padding:24px 56px;display:flex;flex-direction:column;gap:20px">
+  <div class="row between"><a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="88" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a><span class="badge b-brand">Cân bằng phương trình · 10 câu</span><span class="timer num" style="font:800 24px var(--head);color:var(--brand-dark)">07:42</span></div>
+  <div class="card" style="padding:20px 28px"><div class="duel-head">
+    <div class="row g16"><span class="avatar lg ">AN</span><div class="col g4 grow"><b>Bạn · Nguyễn Văn An</b><div class="pbar you"><i style="width:50%"></i></div><span class="xs muted">Câu 5 / 10 · 4 đúng</span></div></div>
+    <span class="vs">VS</span>
+    <div class="row g16 side-r"><span class="avatar lg ">LH</span><div class="col g4 grow" style="align-items:flex-end"><b>Lê Hà</b><div class="pbar opp" style="width:100%"><i style="width:60%"></i></div><span class="xs muted">Đang làm câu 6 / 10</span></div></div></div></div>
+  <div class="two" style="gap:24px"><div class="l col g16" style="flex:1 1 640px">
+    <div class="card col g16" style="padding:28px"><div class="row between"><b style="font:800 20px var(--head)">Câu 5</b><span class="badge b-mute">Còn 52 giây cho câu này</span></div>
+      <p style="font-size:18px">Cân bằng: Fe + O₂ → Fe₃O₄. Hệ số của O₂ trong phương trình đã cân bằng là:</p>
+      <div class="col g12"><sc-for list="{{options}}" as="o" hint-placeholder-count="4"><button class="{{o.cls}}" onClick="{{o.pick}}" style="font:inherit;text-align:left;cursor:pointer;width:100%"><span class="k">{{o.key}}</span><span style="padding-top:3px">{{o.text}}</span></button></sc-for></div>
+      <div class="row between"><span class="sm muted">Chọn xong bấm "Khóa đáp án". Bạn không đổi được sau khi khóa.</span><button class="btn" onClick="{{lock}}" style="font:inherit;cursor:pointer">{{lockLabel}}</button></div></div></div>
+  <aside class="r col g16" style="flex:0 1 320px;min-width:260px"><div class="card col g8"><h3>Luật đấu</h3><p class="sm">Điểm = số câu đúng, hòa thì ai nhanh hơn thắng. Bạn không thấy đáp án của đối thủ, chỉ thấy tiến độ.</p></div><div class="callout c-warn"><span class="ic ic-alert"></span><div>Rời phòng quá 30 giây sẽ tính là bỏ cuộc.</div></div><div class="callout c-ok"><span class="ic ic-check"></span><div>Kết nối ổn định. Độ trễ 42 ms.</div></div></aside></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={sel:'', locked:false}; }
+  renderVals(){ const s=this.state; const O=[['A','1'],['B','2'],['C','3'],['D','4']];
+    return { options:O.map(([k,t])=>({key:k,text:t,cls:s.sel===k?'opt sel':'opt',pick:()=>{ if(!s.locked) this.setState({sel:k}); }})),
+      lock:()=>{ if(s.sel) this.setState({locked:true}); }, lockLabel:s.locked?'Đã khóa, chờ đối thủ':'Khóa đáp án' }; } }
+</script>
+</body>
+</html>
