@@ -1,0 +1,74 @@
+# Local development stack: `docker compose up --build` runs the whole system.
+# Credentials here are for local use only; real environments read secrets from their secret store.
+name: neon
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: neon
+      POSTGRES_PASSWORD: neon
+      POSTGRES_DB: neon
+    ports: ['5432:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U neon -d neon']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    environment:
+      MEILI_MASTER_KEY: change-me-local-only
+      MEILI_ENV: development
+    ports: ['7700:7700']
+    volumes: [meili:/meili_data]
+
+  migrate:
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_MIGRATION_URL: postgres://neon:neon@postgres:5432/neon
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+
+  api:
+    build: { context: ., target: api }
+    environment:
+      DATABASE_URL: postgres://neon:neon@postgres:5432/neon
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGINS: http://localhost:3000
+      API_PORT: '4000'
+    ports: ['4000:4000']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    build: { context: ., target: worker }
+    environment:
+      DATABASE_URL: postgres://neon:neon@postgres:5432/neon
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: { context: ., target: web }
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    ports: ['3000:3000']
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  meili:

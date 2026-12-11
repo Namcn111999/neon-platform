@@ -11,7 +11,7 @@ Phân tích → Thiết kế → Phát triển → Kiểm thử → Phát hành 
 | 2. Thiết kế kiến trúc và dữ liệu | `docs/02-architecture/*` | **Xong bản nháp, chờ duyệt** |
 | 3. Thiết kế giao diện (UX/UI) | Luồng người dùng, wireframe, hệ thống thiết kế, prototype | Chưa bắt đầu |
 | 4. Thiết kế API và schema chi tiết | OpenAPI, DDL, ma trận quyền dạng mã | Chưa bắt đầu |
-| 5. Phát triển theo cột mốc | Mã nguồn, test, CI | Chưa bắt đầu |
+| 5. Phát triển theo cột mốc | Mã nguồn, test, CI | **Đang làm M0** (2026-12-11) |
 | 6. Kiểm thử tải, bảo mật | Báo cáo load test, kết quả rà soát bảo mật | Chưa bắt đầu |
 | 7. Phát hành, vận hành | Runbook, giám sát, sao lưu đã thử khôi phục | Chưa bắt đầu |
 

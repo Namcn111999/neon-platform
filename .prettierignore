@@ -1,0 +1,7 @@
+design/
+docs/
+db/
+pnpm-lock.yaml
+**/.next/
+**/dist/
+*.md

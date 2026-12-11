@@ -1,0 +1,57 @@
+/* App-level additions on top of design/ds.css (copied to app/ds.css; ds.css stays the token source). */
+.mobile-menu {
+  display: none;
+  position: relative;
+}
+.mobile-menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.mobile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  z-index: 20;
+}
+.mobile-menu-panel a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+.mobile-menu-panel a:hover {
+  background: var(--brand-tint);
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.hero-title {
+  font-size: 52px;
+  max-width: 15ch;
+}
+@media (max-width: 760px) {
+  .mobile-menu {
+    display: block;
+  }
+  .hide-sm {
+    display: none !important;
+  }
+  .hero-title {
+    font-size: 34px;
+  }
+  .nav .right .btn.ghost:not(summary) {
+    display: none;
+  }
+}
