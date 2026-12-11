@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản trị trợ lý AI</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng quản trị">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="88" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="AdminHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="Moderation.dc.html"><span class="ic ic-flag"></span>Kiểm duyệt</a>
+    <a class="it" href="Orders.dc.html"><span class="ic ic-wallet"></span>Đơn hàng</a>
+    <a class="it" href="RefundsCoupons.dc.html"><span class="ic ic-tag"></span>Hoàn tiền và mã giảm</a>
+    <a class="it" href="UsersAudit.dc.html"><span class="ic ic-shield"></span>Người dùng và nhật ký</a>
+    <a class="it" href="AdminLibrary.dc.html"><span class="ic ic-file"></span>Tài liệu và đề thi</a>
+    <a class="it on" href="AdminAI.dc.html"><span class="ic ic-flask"></span>Trợ lý AI</a>
+    <div class="me"><span class="avatar">QT</span><div class="col g4"><b class="sm">Quản trị viên</b><span class="xs muted">Quản trị</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><h1 style="font-size:28px">Trợ lý AI</h1><p class="muted">Hạn mức, chi phí, an toàn và nhật ký sử dụng AI trên toàn nền tảng.</p></div><span class="badge b-ok">Dịch vụ AI đang hoạt động</span></div>
+    <div class="row g16 wrap"><div class="card col g4 grow"><span class="sm muted">Lượt dùng tháng này</span><b class="num" style="font-size:28px">3.740</b></div><div class="card col g4 grow"><span class="sm muted">Chi phí tháng này</span><b class="num" style="font-size:28px">1.416.000đ</b><div class="progress"><i style="width:47%"></i></div><span class="xs muted">47% ngân sách 3.000.000đ</span></div><div class="card col g4 grow"><span class="sm muted">Kết quả bị giáo viên bỏ</span><b class="num" style="font-size:28px">12%</b></div><div class="card col g4 grow"><span class="sm muted">Bị bộ lọc an toàn chặn</span><b class="num" style="font-size:28px">17</b></div></div>
+    <div class="two" style="margin-top:8px"><div class="l col g16" style="flex:1 1 560px"><div class="card col g12" style="overflow-x:auto"><h3>Sử dụng theo tính năng</h3><table class="tbl"><thead><tr><th>Tính năng</th><th>Lượt</th><th>Tỉ trọng</th><th>Chi phí</th></tr></thead><tbody><tr><td>Soạn giáo án</td><td class="num">1.420</td><td class="num">38%</td><td class="num">412.000đ</td></tr><tr><td>Tạo đề</td><td class="num">860</td><td class="num">23%</td><td class="num">368.000đ</td></tr><tr><td>Gợi ý chấm tự luận</td><td class="num">1.150</td><td class="num">31%</td><td class="num">540.000đ</td></tr><tr><td>Giải thích đáp án cho học sinh</td><td class="num">310</td><td class="num">8%</td><td class="num">96.000đ</td></tr></tbody></table></div>
+      <div class="card col g12"><h3>Hạn mức mỗi ngày</h3><div class="row between sm"><span>Giáo viên</span><div class="input num" style="width:120px">60 lượt</div></div><div class="row between sm"><span>Học sinh (giải thích đáp án)</span><div class="input num" style="width:120px">10 lượt</div></div><div class="row between sm"><span>Biên tập viên</span><div class="input num" style="width:120px">100 lượt</div></div><div class="row between sm"><span>Ngân sách tháng</span><div class="input num" style="width:160px">3.000.000đ</div></div><a class="btn" href="AdminAI.dc.html" style="align-self:flex-start">Lưu thay đổi</a></div>
+      <div class="card col g12" style="overflow-x:auto"><h3>Nhật ký gần đây</h3><table class="tbl"><thead><tr><th>Giờ</th><th>Người dùng</th><th>Tính năng</th><th>Kết quả</th></tr></thead><tbody><tr><td class="num">10:42</td><td>Giáo viên A</td><td>Soạn giáo án</td><td><span class="badge b-ok">Được dùng</span></td></tr><tr><td class="num">10:31</td><td>Giáo viên B</td><td>Tạo đề</td><td><span class="badge b-mute">Bị bỏ</span></td></tr><tr><td class="num">10:12</td><td>Học sinh</td><td>Giải thích đáp án</td><td><span class="badge b-warn">Bộ lọc chặn</span></td></tr></tbody></table><span class="xs muted">Nhật ký lưu mã người dùng, tính năng, số lượng và kết quả. Nội dung lời nhắc lưu 30 ngày để kiểm tra chất lượng rồi xóa.</span></div></div>
+    <aside class="r col g16" style="flex:0 1 360px;min-width:280px"><div class="card col g12"><h3>An toàn</h3><div class="row between"><span class="sm">Lọc nội dung có hại</span><span class="switch on"></span></div><div class="row between"><span class="sm">Che thông tin cá nhân trước khi gửi</span><span class="switch on"></span></div><div class="row between"><span class="sm">Học sinh dưới 16 tuổi dùng AI</span><span class="switch"></span></div><div class="row between"><span class="sm">Bắt buộc duyệt trước khi xuất bản</span><span class="switch on"></span></div><div class="row between"><span class="sm">Chặn nội dung thí nghiệm nguy hiểm</span><span class="switch on"></span></div></div>
+      <div class="card col g8"><h3>Mô hình và lời nhắc</h3><div class="row between sm"><span>Mô hình</span><b>Claude (theo cấu hình)</b></div><div class="row between sm"><span>Thư viện lời nhắc</span><b class="num">v14</b></div><a class="sm" href="AdminAI.dc.html">Xem lịch sử phiên bản</a><div class="callout c-info"><span class="ic ic-shield sm"></span><div class="xs">Lời nhắc có kiểm soát phiên bản. Mọi thay đổi ghi vào nhật ký quản trị.</div></div></div></aside></div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

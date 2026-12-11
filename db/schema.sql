@@ -412,11 +412,14 @@ CREATE TABLE question_versions (             -- Bất biến 4: đã xuất bả
   source text,
   license_status text NOT NULL DEFAULT 'unknown' CHECK (license_status IN ('unknown','own_work','licensed','public_domain')),
   state text NOT NULL DEFAULT 'draft' CHECK (state IN ('draft','published','retired')),
-  origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','csv','import_file')),
+  origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('manual','csv','import_file','ai')),
+  reviewed_by uuid REFERENCES users(id),     -- bắt buộc với câu do AI viết trước khi xuất bản (BR-AI-03)
+  reviewed_at timestamptz,
   created_by uuid NOT NULL REFERENCES users(id),
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (question_id, version_no),
-  CHECK (type <> 'essay' OR rubric IS NOT NULL OR state = 'draft')
+  CHECK (type <> 'essay' OR rubric IS NOT NULL OR state = 'draft'),
+  CHECK (origin <> 'ai' OR state = 'draft' OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL))
 );
 ALTER TABLE questions ADD CONSTRAINT fk_q_current FOREIGN KEY (current_version_id) REFERENCES question_versions(id);
 CREATE TABLE question_taxonomy (
@@ -904,10 +907,74 @@ ALTER TABLE coupons ADD CONSTRAINT ck_coupon_code CHECK (code ~ '^[A-Za-z0-9]{4,
 ALTER TABLE coupons ADD CONSTRAINT ck_coupon_percent CHECK (kind <> 'percent' OR value BETWEEN 1 AND 100);
 ALTER TABLE live_sessions ADD CONSTRAINT ck_live_length CHECK (ends_at - scheduled_at <= interval '3 hours');
 
+-- ========== Giáo án và trợ lý AI (R3) ==========
+CREATE TABLE lesson_plans (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  author_id uuid NOT NULL REFERENCES users(id),
+  title text NOT NULL CHECK (char_length(title) BETWEEN 3 AND 200),
+  grade smallint CHECK (grade BETWEEN 6 AND 12),
+  topic_node_id uuid REFERENCES taxonomy_nodes(id),     -- chuyên đề (kind = 'topic')
+  periods smallint NOT NULL DEFAULT 1 CHECK (periods BETWEEN 1 AND 10),
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','approved','archived')),
+  current_version_id uuid,
+  approved_by uuid REFERENCES users(id),
+  approved_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (status <> 'approved' OR (approved_by IS NOT NULL AND approved_at IS NOT NULL))
+);
+CREATE INDEX lesson_plans_author_idx ON lesson_plans (author_id, updated_at DESC);
+CREATE INDEX lesson_plans_topic_idx ON lesson_plans (grade, topic_node_id) WHERE status <> 'archived';
+CREATE TRIGGER trg_lesson_plans_updated BEFORE UPDATE ON lesson_plans FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE lesson_plan_versions (            -- mỗi lần lưu có chủ đích là một phiên bản; chỉ thêm
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  plan_id uuid NOT NULL REFERENCES lesson_plans(id) ON DELETE CASCADE,
+  version_no int NOT NULL,
+  sections jsonb NOT NULL,                      -- mục tiêu, chuẩn bị, tiến trình, đánh giá...
+  ai_assisted boolean NOT NULL DEFAULT false,
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (plan_id, version_no),
+  CHECK (pg_column_size(sections) < 524288)
+);
+CREATE TRIGGER trg_lpv_append_only BEFORE UPDATE OR DELETE ON lesson_plan_versions FOR EACH ROW EXECUTE FUNCTION forbid_change();
+ALTER TABLE lesson_plans ADD CONSTRAINT fk_lp_current FOREIGN KEY (current_version_id) REFERENCES lesson_plan_versions(id);
+
+-- Nhật ký gọi AI: phân vùng theo tháng, giữ 12 tháng; nội dung lời nhắc xóa sau 30 ngày (input = NULL, input_purged_at)
+CREATE TABLE ai_jobs (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  user_id uuid NOT NULL,
+  feature text NOT NULL CHECK (feature IN ('lesson_plan','exam_generate','grading_hint','explain_answer','import_assist')),
+  status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','running','succeeded','failed','blocked')),
+  prompt_version text NOT NULL,
+  input jsonb,
+  input_purged_at timestamptz,
+  result_ref jsonb,                              -- tham chiếu bản nháp được tạo, không lưu bản sao nội dung
+  tokens_in int CHECK (tokens_in >= 0),
+  tokens_out int CHECK (tokens_out >= 0),
+  cost_vnd int NOT NULL DEFAULT 0 CHECK (cost_vnd >= 0),
+  outcome text CHECK (outcome IN ('used','edited','discarded')),
+  block_reason text,
+  PRIMARY KEY (id, created_at),
+  CHECK (status <> 'blocked' OR block_reason IS NOT NULL)
+) PARTITION BY RANGE (created_at);
+CREATE TABLE ai_jobs_default PARTITION OF ai_jobs DEFAULT;
+CREATE INDEX ix_ai_jobs_user ON ai_jobs (user_id, created_at DESC);
+
+CREATE TABLE ai_daily_usage (                  -- hạn mức mỗi ngày theo người dùng; mã nguồn kiểm hạn mức trước khi gọi
+  user_id uuid NOT NULL REFERENCES users(id),
+  day date NOT NULL,
+  calls int NOT NULL DEFAULT 0 CHECK (calls >= 0),
+  PRIMARY KEY (user_id, day)
+);
+
 -- Phân vùng khởi tạo: tháng hiện tại và 3 tháng tới; outbox 7 ngày tới. Tác vụ định kỳ gọi lại hằng ngày.
 DO $$ BEGIN
   PERFORM create_month_partitions('audit_logs', current_date, 4);
   PERFORM create_month_partitions('notifications', current_date, 4);
+  PERFORM create_month_partitions('ai_jobs', current_date, 4);
   PERFORM create_month_partitions('document_downloads', current_date, 4);
   PERFORM create_day_partitions('outbox_events', current_date, 7);
 END $$;

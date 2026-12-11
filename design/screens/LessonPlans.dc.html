@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giáo án của giáo viên</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng giáo viên">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="88" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="TeacherHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="CourseEditor.dc.html"><span class="ic ic-book"></span>Khóa học</a>
+    <a class="it on" href="LessonPlans.dc.html"><span class="ic ic-file"></span>Giáo án</a>
+    <a class="it" href="LessonEditor.dc.html"><span class="ic ic-video"></span>Bài giảng</a>
+    <a class="it" href="QuestionEditor.dc.html"><span class="ic ic-edit"></span>Ngân hàng câu hỏi</a>
+    <a class="it" href="ExamBuilder.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it" href="AIExamGen.dc.html"><span class="ic ic-flask"></span>Tạo đề bằng AI</a>
+    <a class="it" href="Grading.dc.html"><span class="ic ic-check"></span>Chấm bài</a>
+    <a class="it" href="DocUpload.dc.html"><span class="ic ic-download"></span>Tài liệu</a>
+    <a class="it" href="LiveSchedule.dc.html"><span class="ic ic-clock"></span>Phòng thi 1-1</a>
+    <div class="me"><span class="avatar">GA</span><div class="col g4"><b class="sm">Giáo viên A</b><span class="xs muted">Giáo viên</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><h1 style="font-size:28px">Giáo án</h1><p class="muted">Soạn giáo án theo lớp và chuyên đề, có trợ lý AI hỗ trợ, giáo viên luôn là người duyệt.</p></div><div class="row g8"><a class="btn ghost" href="LessonPlanEditor.dc.html"><span class="ic ic-plus sm"></span>Soạn mới</a><a class="btn" href="LessonPlanEditor.dc.html"><span class="ic ic-flask sm"></span>Soạn với AI</a></div></div>
+    <div class="row g8 wrap"><span class="chip on">Tất cả lớp</span><span class="chip">Lớp 8</span><span class="chip">Lớp 9</span><span class="chip">Lớp 10</span><span class="chip">Lớp 11</span><span class="chip">Lớp 12</span><span class="chip">Ôn thi chuyên</span><div class="searchbox grow" style="min-width:220px"><span class="ic ic-search sm"></span>Tìm giáo án</div></div>
+    <div class="two" style="margin-top:8px"><div class="l col g16" style="flex:1 1 640px"><div class="card" style="padding:0;overflow-x:auto"><table class="tbl"><thead><tr><th>Giáo án</th><th>Lớp</th><th>Chuyên đề</th><th>Trạng thái</th><th>Soạn bằng</th><th>Cập nhật</th></tr></thead><tbody><tr><td><a href="LessonPlanEditor.dc.html"><b>Axit và bazơ: định nghĩa và tính chất</b></a></td><td>Lớp 9</td><td>Axit, bazơ, muối</td><td><span class="badge b-ok">Đã duyệt</span></td><td><span class="badge b-brand"><span class="ic ic-flask sm"></span>AI hỗ trợ</span></td><td class="sm muted">Hôm nay</td></tr><tr><td><a href="LessonPlanEditor.dc.html"><b>Cân bằng phản ứng oxi hóa khử</b></a></td><td>Lớp 10</td><td>Phản ứng oxi hóa khử</td><td><span class="badge b-warn">Nháp</span></td><td><span class="badge b-brand"><span class="ic ic-flask sm"></span>AI hỗ trợ</span></td><td class="sm muted">Hôm qua</td></tr><tr><td><a href="LessonPlanEditor.dc.html"><b>Tốc độ phản ứng và cân bằng hóa học</b></a></td><td>Lớp 10</td><td>Tốc độ phản ứng</td><td><span class="badge b-warn">Nháp</span></td><td><span class="muted sm">Tự soạn</span></td><td class="sm muted">3 ngày trước</td></tr><tr><td><a href="LessonPlanEditor.dc.html"><b>Ôn thi chuyên: bài toán hỗn hợp kim loại</b></a></td><td>Lớp 9</td><td>Ôn thi chuyên</td><td><span class="badge b-ok">Đã duyệt</span></td><td><span class="badge b-brand"><span class="ic ic-flask sm"></span>AI hỗ trợ</span></td><td class="sm muted">1 tuần trước</td></tr><tr><td><a href="LessonPlanEditor.dc.html"><b>Điện li và pH</b></a></td><td>Lớp 11</td><td>Sự điện li</td><td><span class="badge b-ok">Đã duyệt</span></td><td><span class="muted sm">Tự soạn</span></td><td class="sm muted">2 tuần trước</td></tr></tbody></table></div>
+      <div class="row between sm muted"><span>1 đến 5 trong 38 giáo án</span><div class="row g8"><span class="btn sm ghost">Trước</span><span class="btn sm ghost">Sau</span></div></div></div>
+    <aside class="r col g16" style="flex:0 1 340px;min-width:280px"><div class="card col g8"><h3>Độ phủ chương trình</h3><p class="sm muted">Số chuyên đề đã có giáo án.</p><div class="row between sm" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>Lớp 8 · 9 chuyên đề</span><b class="num">7 / 9</b></div><div class="row between sm" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>Lớp 9 · 11 chuyên đề</span><b class="num">8 / 11</b></div><div class="row between sm" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>Lớp 10 · 12 chuyên đề</span><b class="num">5 / 12</b></div><div class="row between sm" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>Lớp 11 · 10 chuyên đề</span><b class="num">3 / 10</b></div><div class="row between sm" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>Lớp 12 · 10 chuyên đề</span><b class="num">2 / 10</b></div><div class="row between sm" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>Ôn thi chuyên · 6 chuyên đề</span><b class="num">4 / 6</b></div></div>
+      <div class="callout c-info"><span class="ic ic-flask sm"></span><div class="sm"><b>AI gợi ý</b><br>Lớp 10 còn 7 chuyên đề chưa có giáo án. Bắt đầu với "Liên kết hóa học".<br><a href="LessonPlanEditor.dc.html">Soạn với AI</a></div></div></aside></div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

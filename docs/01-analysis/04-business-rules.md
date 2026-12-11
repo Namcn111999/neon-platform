@@ -114,3 +114,18 @@
 | BR-RTM-10 | Hủy trước giờ thi từ 24 giờ: hoàn đủ. Dưới 24 giờ: hoàn một phần theo cấu hình. Giáo viên vắng hoặc lỗi hệ thống: hoàn đủ và đặt lại ưu tiên. Học sinh vắng không báo: không hoàn. |
 | BR-RTM-11 | Điểm buổi 1-1 chấm theo barem của giáo viên, ghi lại từng tiêu chí; sau khi chốt chỉ sửa qua quy trình khiếu nại có audit. |
 | BR-RTM-12 | Mọi sự kiện trong phòng (vào, rời, mất kết nối, gửi câu hỏi) ghi vào nhật ký chỉ thêm để phục vụ khiếu nại. |
+
+## Giáo án và AI (BR-AI)
+| ID | Quy tắc |
+|---|---|
+| BR-AI-01 | AI chỉ tạo **bản nháp**; không bao giờ tự xuất bản đề, giáo án, điểm hay nhận xét. Người có quyền là người chốt. |
+| BR-AI-02 | Câu hỏi do AI viết có `origin='ai'`, hiển thị nhãn "AI viết mới" tới khi được duyệt. |
+| BR-AI-03 | Câu do AI viết chỉ chuyển sang `published` khi có người duyệt đáp án và thời điểm duyệt (ràng buộc ở CSDL). Đáp án số được kiểm lại bằng bộ chấm xác định, không chỉ dựa vào AI. |
+| BR-AI-04 | Đề tạo bằng AI phải đạt ma trận yêu cầu và tổng điểm đúng thì mới xuất bản được (dùng kiểm tra trước khi xuất bản có sẵn). |
+| BR-AI-05 | Không gửi thông tin cá nhân của học sinh, phụ huynh cho AI: tên, email, số điện thoại bị che trước khi gửi. Bài làm của học sinh chỉ gửi khi cần chấm gợi ý và chỉ kèm mã ẩn danh. |
+| BR-AI-06 | Hạn mức mỗi ngày theo vai trò và ngân sách tháng toàn nền tảng; hết hạn mức thì chức năng AI tắt nhưng tạo đề và soạn giáo án thủ công vẫn dùng bình thường. |
+| BR-AI-07 | Nội dung gợi ý thí nghiệm phải có ghi chú an toàn; bộ lọc chặn hướng dẫn điều chế chất nguy hiểm, chất cấm hoặc vũ khí. |
+| BR-AI-08 | Lời nhắc có phiên bản; đổi lời nhắc ghi audit và phải qua bộ đề kiểm thử chất lượng trước khi bật. |
+| BR-AI-09 | Nội dung lời nhắc lưu tối đa 30 ngày để kiểm tra chất lượng rồi xóa; số liệu dùng (số lượt, chi phí, kết quả được dùng hay bị bỏ) giữ 12 tháng. |
+| BR-AI-10 | Học sinh dưới 16 tuổi chỉ dùng AI giải thích khi phụ huynh đồng ý. |
+| BR-AI-11 | Giáo án chỉ dùng chung cho trung tâm sau khi được duyệt; giáo án và đề do AI hỗ trợ ghi cờ `ai_assisted` để truy vết. |

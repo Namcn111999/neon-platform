@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tạo đề bằng AI</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng giáo viên">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="88" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="TeacherHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="CourseEditor.dc.html"><span class="ic ic-book"></span>Khóa học</a>
+    <a class="it" href="LessonPlans.dc.html"><span class="ic ic-file"></span>Giáo án</a>
+    <a class="it" href="LessonEditor.dc.html"><span class="ic ic-video"></span>Bài giảng</a>
+    <a class="it" href="QuestionEditor.dc.html"><span class="ic ic-edit"></span>Ngân hàng câu hỏi</a>
+    <a class="it" href="ExamBuilder.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it on" href="AIExamGen.dc.html"><span class="ic ic-flask"></span>Tạo đề bằng AI</a>
+    <a class="it" href="Grading.dc.html"><span class="ic ic-check"></span>Chấm bài</a>
+    <a class="it" href="DocUpload.dc.html"><span class="ic ic-download"></span>Tài liệu</a>
+    <a class="it" href="LiveSchedule.dc.html"><span class="ic ic-clock"></span>Phòng thi 1-1</a>
+    <div class="me"><span class="avatar">GA</span><div class="col g4"><b class="sm">Giáo viên A</b><span class="xs muted">Giáo viên</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><a class="sm" href="ExamBuilder.dc.html">← Đề thi</a><h1 style="font-size:28px">Tạo đề bằng AI</h1><p class="muted">Chọn lớp, chuyên đề và ma trận mức độ. Hệ thống tạo đề nháp, giáo viên duyệt từng câu trước khi xuất bản.</p></div></div>
+    <div class="row g16 wrap" style="align-items:flex-start">
+      <div class="card col g16" style="flex:0 1 420px;min-width:300px"><h3>Yêu cầu của đề</h3>
+        <div class="field"><label>Lớp</label><div class="row g8 wrap"><span class="chip">8</span><span class="chip on">9</span><span class="chip">10</span><span class="chip">11</span><span class="chip">12</span><span class="chip">Vào 10 chuyên</span></div></div>
+        <div class="field"><label>Chuyên đề</label><div class="row g8 wrap"><span class="chip on">Axit, bazơ, muối</span><span class="chip on">Kim loại</span><span class="chip">Hữu cơ</span><span class="chip">Tính theo phương trình</span></div></div>
+        <div class="field"><label>Ma trận mức độ (số câu)</label><div class="row g8 wrap"><div class="col g4" style="flex:1"><span class="xs muted">Nhận biết</span><div class="input num">8</div></div><div class="col g4" style="flex:1"><span class="xs muted">Thông hiểu</span><div class="input num">6</div></div><div class="col g4" style="flex:1"><span class="xs muted">Vận dụng</span><div class="input num">4</div></div><div class="col g4" style="flex:1"><span class="xs muted">Vận dụng cao</span><div class="input num">2</div></div></div></div>
+        <div class="field"><label>Dạng câu</label><div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Trắc nghiệm nhiều lựa chọn</div><div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Đúng sai</div><div class="check"><i></i>Trả lời ngắn</div><div class="check"><i class="on"><span class="ic ic-check sm"></span></i>Tự luận (kèm thang chấm)</div></div>
+        <div class="field"><label>Nguồn câu hỏi</label><div class="row g8 wrap"><span class="chip on">Ưu tiên ngân hàng</span><span class="chip">Chỉ ngân hàng</span><span class="chip">AI viết mới</span></div></div>
+        <div class="row g12"><div class="field grow"><label>Thời gian</label><div class="input num">45 phút</div></div><div class="field grow"><label>Tổng điểm</label><div class="input num">10</div></div></div>
+        <a class="btn block" href="AIExamGen.dc.html"><span class="ic ic-flask sm"></span>Tạo đề nháp</a><span class="xs muted">Mỗi lần tạo tính 1 lượt AI. Còn 42 lượt hôm nay.</span></div>
+      <div class="col g16 grow" style="flex:1 1 520px;min-width:320px"><div class="card col g8"><div class="row between"><h3>Đề nháp: 20 câu</h3><span class="badge b-warn">Duyệt {{done}} / 5 câu mẫu</span></div><div class="progress"><i style="{{bar}}"></i></div><p class="sm muted">Câu lấy từ ngân hàng đã được duyệt trước. Câu AI viết mới bắt buộc duyệt đáp án.</p></div>
+        <sc-for list="{{qs}}" as="q" hint-placeholder-count="5"><div class="card col g8"><div class="row between wrap"><div class="row g8"><span class="num"><b>{{q.n}}</b></span><span class="{{q.src}}">{{q.srcT}}</span><span class="badge b-mute">{{q.lv}}</span></div><span class="{{q.st}}">{{q.stT}}</span></div><p>{{q.t}}</p><div class="row g8 wrap"><a class="btn sm" href="#" onClick="{{q.ok}}">{{q.okT}}</a><a class="btn sm ghost" href="QuestionEditor.dc.html">Sửa</a><a class="btn sm ghost" href="#">Đổi câu khác</a><a class="btn sm ghost" href="#">Bỏ</a></div></div></sc-for>
+        <div class="callout c-info"><span class="ic ic-shield sm"></span><div class="sm">Đề chỉ xuất bản khi mọi câu AI viết mới đã được duyệt đáp án và tổng điểm đúng 10.</div></div></div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={ok:[true,false,false,true,false]}; }
+  renderVals(){
+    const Q=[['Dung dịch nào làm quỳ tím hóa xanh?','Từ ngân hàng','Nhận biết'],['Cho 5,6 g Fe tác dụng với HCl dư. Tính thể tích H₂ ở đktc.','AI viết mới','Vận dụng'],['Nhận biết 4 chất rắn màu trắng: NaCl, Na₂CO₃, CaCO₃, BaSO₄.','AI viết mới','Vận dụng cao'],['Chất nào sau đây là axit mạnh?','Từ ngân hàng','Nhận biết'],['Trung hòa 100 mL NaOH 0,1 M cần bao nhiêu mL HCl 0,2 M?','AI viết mới','Thông hiểu']];
+    const s=this.state; const done=s.ok.filter(x=>x).length;
+    return {done, bar:'width:'+(done*20)+'%',
+      qs:Q.map((q,i)=>({n:i+1,t:q[0],srcT:q[1],lv:q[2],src:q[1]==='Từ ngân hàng'?'badge b-ok':'badge b-brand',st:s.ok[i]?'badge b-ok':'badge b-warn',stT:s.ok[i]?'Đã duyệt':'Chờ duyệt đáp án',okT:s.ok[i]?'Bỏ duyệt':'Duyệt đáp án',ok:()=>{const a=s.ok.slice();a[i]=!a[i];this.setState({ok:a});}}))}; } }
+</script>
+</body>
+</html>

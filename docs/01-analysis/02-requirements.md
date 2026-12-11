@@ -158,3 +158,19 @@ Mức ưu tiên: **M** (Must, bắt buộc cho phát hành đó), **S** (Should)
 | LIV-04 | Ghi hình chỉ khi học sinh và phụ huynh (nếu dưới tuổi) đều đồng ý; tự xóa sau thời hạn | M | R5 |
 | LIV-05 | Phụ huynh đồng ý hoặc từ chối buổi thi của con; nhận kết quả | M | R5 |
 | LIV-06 | Hủy, vắng mặt và hoàn tiền theo quy tắc rõ ràng | M | R5 |
+
+## M. Giáo án và trợ lý AI (LPL, AIA)
+| ID | Yêu cầu | Ưu | R |
+|---|---|---|---|
+| LPL-01 | Giáo viên soạn giáo án theo lớp và chuyên đề: mục tiêu, chuẩn bị, khởi động, hình thành kiến thức, luyện tập, vận dụng, đánh giá, bài về nhà | M | R3 |
+| LPL-02 | Phiên bản giáo án: lưu lịch sử, xem lại, khôi phục | S | R3 |
+| LPL-03 | Duyệt giáo án (tổ trưởng hoặc biên tập viên), chỉ giáo án đã duyệt mới dùng chung cho cả trung tâm | S | R3 |
+| LPL-04 | Danh sách giáo án lọc theo lớp, chuyên đề, trạng thái; thống kê độ phủ chương trình, gợi ý chuyên đề còn thiếu | M | R3 |
+| LPL-05 | Gắn giáo án với bài giảng và đề thi cùng chuyên đề | C | R3 |
+| AIA-01 | AI hỗ trợ soạn giáo án: gợi ý mục tiêu, hoạt động khởi động, bài tập phân hóa, thí nghiệm an toàn, sơ đồ tóm tắt; giáo viên chèn, sửa hoặc bỏ | M | R3 |
+| AIA-02 | AI tạo đề nháp theo lớp, chuyên đề, ma trận mức độ, dạng câu, thời gian; ưu tiên câu có sẵn trong ngân hàng, câu AI viết mới đánh dấu rõ | M | R3 |
+| AIA-03 | Mọi câu do AI viết phải được giáo viên duyệt đáp án trước khi xuất bản đề | M | R3 |
+| AIA-04 | AI gợi ý điểm và nhận xét cho tự luận; giáo viên là người chốt (nối với Grading) | S | R4 |
+| AIA-05 | Hạn mức AI theo vai trò và ngân sách tháng, thấy ở màn quản trị; nhật ký sử dụng và bộ lọc an toàn | M | R3 |
+| AIA-06 | Học sinh nhờ AI giải thích đáp án sau khi nộp bài (tắt mặc định, phụ huynh bật cho trẻ nhỏ) | C | R4 |
+| FAM-05 | Phụ huynh xem báo cáo tuần, mức nắm vững theo chuyên đề, nhận xét giáo viên, tải PDF | M | R2 |

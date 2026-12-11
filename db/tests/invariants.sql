@@ -94,6 +94,22 @@ SELECT expect_fail('mã giảm giá có ký tự lạ', $q$INSERT INTO coupons (
 SELECT expect_fail('giảm phần trăm quá 100', $q$INSERT INTO coupons (code,kind,value) VALUES ('GIAM200','percent',200)$q$);
 SELECT expect_fail('buổi 1-1 quá 3 giờ', $q$INSERT INTO live_sessions (teacher_id,student_id,kind,scheduled_at,ends_at) VALUES ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','oral','2031-01-01 10:00+00','2031-01-01 14:00+00')$q$);
 
+
+-- giáo án và AI
+SELECT expect_fail('câu AI xuất bản khi chưa ai duyệt', $q$INSERT INTO question_versions (question_id,version_no,type,body,answer_spec,state,origin,created_by) VALUES ('00000000-0000-0000-0000-0000000000c1',9,'numeric','{}','{}','published','ai','00000000-0000-0000-0000-000000000001')$q$);
+INSERT INTO question_versions (question_id,version_no,type,body,answer_spec,state,origin,created_by) VALUES ('00000000-0000-0000-0000-0000000000c1',10,'numeric','{}','{}','draft','ai','00000000-0000-0000-0000-000000000001');
+INSERT INTO question_versions (question_id,version_no,type,body,answer_spec,state,origin,created_by,reviewed_by,reviewed_at) VALUES ('00000000-0000-0000-0000-0000000000c1',11,'numeric','{}','{}','published','ai','00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001',now());
+INSERT INTO lesson_plans (id,author_id,title,grade) VALUES ('00000000-0000-0000-0000-0000000000f9','00000000-0000-0000-0000-000000000001','Axit và bazơ',9);
+SELECT expect_fail('giáo án duyệt thiếu người duyệt', $q$UPDATE lesson_plans SET status='approved' WHERE id='00000000-0000-0000-0000-0000000000f9'$q$);
+SELECT expect_fail('lớp ngoài khoảng', $q$INSERT INTO lesson_plans (author_id,title,grade) VALUES ('00000000-0000-0000-0000-000000000001','Giáo án',3)$q$);
+INSERT INTO lesson_plan_versions (id,plan_id,version_no,sections,ai_assisted,created_by) VALUES ('00000000-0000-0000-0000-0000000000f8','00000000-0000-0000-0000-0000000000f9',1,'{"goals":"x"}',true,'00000000-0000-0000-0000-000000000001');
+SELECT expect_fail('sửa phiên bản giáo án', $q$UPDATE lesson_plan_versions SET sections='{}'$q$);
+SELECT expect_fail('trùng số phiên bản giáo án', $q$INSERT INTO lesson_plan_versions (plan_id,version_no,sections,created_by) VALUES ('00000000-0000-0000-0000-0000000000f9',1,'{}','00000000-0000-0000-0000-000000000001')$q$);
+INSERT INTO ai_jobs (user_id,feature,prompt_version,input) VALUES ('00000000-0000-0000-0000-000000000001','lesson_plan','v14','{"grade":9}');
+SELECT expect_fail('lượt AI bị chặn thiếu lý do', $q$INSERT INTO ai_jobs (user_id,feature,prompt_version,status) VALUES ('00000000-0000-0000-0000-000000000001','exam_generate','v14','blocked')$q$);
+SELECT expect_fail('hạn mức âm', $q$INSERT INTO ai_daily_usage VALUES ('00000000-0000-0000-0000-000000000001',current_date,-1)$q$);
+INSERT INTO r VALUES ('lượt AI nằm đúng phân vùng tháng', (SELECT count(*)=1 FROM ai_jobs) AND (SELECT count(*)=0 FROM ai_jobs_default));
+
 SELECT name, CASE WHEN ok THEN 'ĐẠT' ELSE 'HỎNG' END AS kq FROM r ORDER BY ok, name;
 SELECT CASE WHEN bool_and(ok) THEN 'TẤT CẢ ĐẠT' ELSE 'CÓ LỖI' END AS tong FROM r;
 ROLLBACK;

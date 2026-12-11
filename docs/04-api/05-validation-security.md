@@ -122,3 +122,11 @@ Cross-Origin-Resource-Policy: same-site
 - Chọn WAF/CDN (Cloudflare là gợi ý), có dùng Turnstile hay không, nơi lưu bí mật (kho của nhà cung cấp hạ tầng hay công cụ riêng).
 - Ngân sách kiểm thử xâm nhập độc lập trước ra mắt.
 - Người chịu trách nhiệm bảo mật và ứng phó sự cố; chính sách bảo mật và thông báo vi phạm do chủ dự án và tư vấn pháp lý duyệt.
+
+## 13. Bảo mật riêng cho AI
+- **Tiêm lệnh (prompt injection)**: nội dung từ tệp tải lên, bài làm, bài đăng chỉ đi vào vùng *dữ liệu* của lời nhắc, không bao giờ vào vùng *chỉ dẫn*; đầu ra AI được xử lý như dữ liệu không tin cậy: kiểm lược đồ JSON chặt, làm sạch HTML, không tự thực thi liên kết hay mã.
+- **AI không có quyền ghi**: AI chỉ trả văn bản; chính API tạo bản nháp dưới quyền của người gọi. AI không được cấp công cụ đọc dữ liệu người dùng khác.
+- **Che dữ liệu cá nhân** trước khi gửi (BR-AI-05) và không dùng dữ liệu người dùng để huấn luyện (cấu hình nhà cung cấp).
+- **Lạm dụng chi phí**: hạn mức theo người dùng và ngân sách tháng; ngắt tự động khi vượt 100% ngân sách, cảnh báo ở 80%.
+- **Chất lượng hóa học**: đáp án số, phương trình được kiểm lại bằng bộ chấm và bộ cân bằng phương trình xác định; câu không qua kiểm lại bị đánh dấu "cần xem kỹ".
+- **An toàn thí nghiệm**: bộ lọc đầu ra chặn hướng dẫn điều chế chất nguy hiểm; mọi thí nghiệm có mục an toàn.

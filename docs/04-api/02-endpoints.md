@@ -137,3 +137,20 @@ Cột **Quyền**: `public` công khai; `auth` đã đăng nhập; còn lại l�
 
 ### Sự kiện WebSocket (namespace `/rt`)
 Máy khách gửi: `duel:answer {duelId, position, answer}`, `duel:ready`, `live:question:next`, `live:chat`. Máy chủ phát: `duel:question {position, deadlineAt}`, `duel:progress {self, opponent}` (không kèm đáp án), `duel:result`, `duel:opponent-disconnected {graceUntil}`, `live:state`, `live:timer`. Mọi sự kiện kèm `serverTime` để đồng bộ đồng hồ; mỗi kết nối xác thực bằng cookie, mỗi người tối đa 3 kết nối.
+
+## Giáo án và trợ lý AI
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /lesson-plans?grade&topic&status&cursor` | giáo viên, biên tập | Chỉ giáo án của mình và giáo án đã duyệt |
+| `POST /lesson-plans`, `GET|PATCH /lesson-plans/:id` | giáo viên | Tạo, sửa; mỗi lần lưu tự động ghi bản nháp, lưu phiên bản khi người dùng bấm |
+| `GET /lesson-plans/:id/versions`, `POST /lesson-plans/:id/restore` | giáo viên | Lịch sử và khôi phục |
+| `POST /lesson-plans/:id/submit`, `POST /lesson-plans/:id/approve` | giáo viên; biên tập | Gửi duyệt, duyệt |
+| `GET /curriculum/coverage` | giáo viên, admin | Độ phủ giáo án theo lớp và chuyên đề |
+| `POST /ai/lesson-plan/suggest` | giáo viên | `{planId, section, action}` trả `jobId` (bất đồng bộ), kết quả qua `GET /ai/jobs/:id` hoặc sự kiện |
+| `POST /ai/exams/generate` | giáo viên | `{grade, topics[], matrix, types[], source, durationMin}` tạo đề nháp và câu nháp |
+| `POST /ai/grading/hint` | giáo viên | Gợi ý điểm cho một bài tự luận |
+| `POST /ai/jobs/:id/outcome` | người gọi | `used/edited/discarded` để đo chất lượng |
+| `GET /ai/quota` | đã đăng nhập | Số lượt còn lại hôm nay |
+| `GET /admin/ai/usage`, `GET|PUT /admin/ai/settings`, `GET /admin/ai/jobs` | admin | Hạn mức, ngân sách, bộ lọc an toàn, nhật ký (không có nội dung lời nhắc quá 30 ngày) |
+| `GET /parents/children/:id/report?week=` | phụ huynh | Báo cáo tuần (ParentReport); `.pdf` để tải |
+Mọi endpoint AI: Idempotency-Key, giới hạn 60 lượt mỗi ngày mỗi giáo viên, trả `429` kèm thời điểm được dùng lại khi hết hạn mức, `503` khi AI tạm ngưng (các chức năng thủ công không bị ảnh hưởng).

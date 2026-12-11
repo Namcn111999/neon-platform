@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Soạn giáo án với AI</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="shell">
+  <aside class="side" aria-label="Điều hướng giáo viên">
+    <a class="logo" href="Main.dc.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 13 140 40" width="88" height="28" role="img" aria-label="Neon" style="color:currentColor"><g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46V22M8 32Q8 22 18 22Q28 22 28 32V46"/><path transform="translate(5 0)" d="M34 34H58A12 12 0 1 0 54.5 42.5"/><circle cx="89" cy="34" r="12"/><path d="M112 46V22M112 32Q112 22 122 22Q132 22 132 32V46"/></g><circle cx="98.3" cy="26.2" r="4.6" fill="#F6B94C" stroke="#fff" stroke-width="1.6"/></svg></a>
+    <a class="it" href="TeacherHome.dc.html"><span class="ic ic-home"></span>Tổng quan</a>
+    <a class="it" href="CourseEditor.dc.html"><span class="ic ic-book"></span>Khóa học</a>
+    <a class="it on" href="LessonPlans.dc.html"><span class="ic ic-file"></span>Giáo án</a>
+    <a class="it" href="LessonEditor.dc.html"><span class="ic ic-video"></span>Bài giảng</a>
+    <a class="it" href="QuestionEditor.dc.html"><span class="ic ic-edit"></span>Ngân hàng câu hỏi</a>
+    <a class="it" href="ExamBuilder.dc.html"><span class="ic ic-list"></span>Đề thi</a>
+    <a class="it" href="AIExamGen.dc.html"><span class="ic ic-flask"></span>Tạo đề bằng AI</a>
+    <a class="it" href="Grading.dc.html"><span class="ic ic-check"></span>Chấm bài</a>
+    <a class="it" href="DocUpload.dc.html"><span class="ic ic-download"></span>Tài liệu</a>
+    <a class="it" href="LiveSchedule.dc.html"><span class="ic ic-clock"></span>Phòng thi 1-1</a>
+    <div class="me"><span class="avatar">GA</span><div class="col g4"><b class="sm">Giáo viên A</b><span class="xs muted">Giáo viên</span></div></div>
+  </aside>
+  <main class="main">
+    <div class="head"><div class="col g4"><a class="sm" href="LessonPlans.dc.html">← Giáo án</a><h1 style="font-size:26px">Axit và bazơ: định nghĩa và tính chất</h1><div class="row g8"><span class="badge b-warn">Nháp</span><span class="badge b-mute">Lớp 9</span><span class="badge b-mute">Chuyên đề: Axit, bazơ, muối</span><span class="badge b-mute">2 tiết · 90 phút</span></div></div><div class="row g8"><a class="btn ghost" href="LessonPlanEditor.dc.html">Xem trước</a><a class="btn" href="LessonPlans.dc.html">Gửi duyệt</a></div></div>
+    <div class="row g16 wrap" style="align-items:flex-start">
+      <nav class="card col g4" style="flex:0 0 200px;padding:12px" aria-label="Các phần của giáo án"><sc-for list="{{secs}}" as="s" hint-placeholder-count="7"><a class="{{s.cls}}" onClick="{{s.pick}}" href="#" style="padding:8px 10px;border-radius:10px;font-size:14px">{{s.t}}</a></sc-for></nav>
+      <div class="card col g12 grow" style="flex:1 1 440px;min-width:320px"><div class="row between"><h3>{{cur}}</h3><span class="xs muted">Lưu tự động 10:42</span></div>
+        <div class="row g8 wrap"><span class="chip on">B</span><span class="chip">i</span><span class="chip">Danh sách</span><span class="chip">Bảng</span><span class="chip">H₂SO₄</span><span class="chip">Hình ảnh</span></div>
+        <div class="input ta" style="min-height:300px;line-height:1.7">{{doc}}</div>
+        <div class="callout c-warn"><span class="ic ic-alert sm"></span><div class="sm">Thí nghiệm dùng axit đặc cần ghi chú an toàn: kính, găng tay, làm trong tủ hút.</div></div></div>
+      <aside class="card col g12" style="flex:0 1 340px;min-width:280px" aria-label="Trợ lý AI"><div class="row between"><h3>Trợ lý AI</h3><span class="badge b-ok">Còn 42 / 60 lượt hôm nay</span></div>
+        <p class="sm muted">Chọn việc cần hỗ trợ cho phần "{{cur}}".</p>
+        <sc-for list="{{acts}}" as="a" hint-placeholder-count="5"><a class="{{a.cls}}" onClick="{{a.pick}}" href="#">{{a.t}}</a></sc-for>
+        <div class="card col g8" style="background:var(--tint);border-color:transparent"><b class="sm">{{outTitle}}</b><p class="sm">{{out}}</p><div class="row g8"><a class="btn sm" href="#" onClick="{{insert}}">Chèn vào giáo án</a><a class="btn sm ghost" href="#" onClick="{{redo}}">Tạo lại</a></div></div>
+        <span class="xs muted">AI có thể sai về kiến thức và an toàn thí nghiệm. Giáo viên kiểm tra trước khi dùng. Không nhập thông tin cá nhân của học sinh.</span></aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1050}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={sec:0,act:0,doc:'Học sinh nêu được định nghĩa axit và bazơ theo Arrhenius.\nNhận biết được dung dịch axit, bazơ bằng quỳ tím.\nViết được phương trình điện li của HCl, NaOH.',rev:0}; }
+  renderVals(){
+    const S=['Mục tiêu','Chuẩn bị','Khởi động','Hình thành kiến thức','Luyện tập','Vận dụng','Đánh giá và bài về nhà'];
+    const A=[['Gợi ý mục tiêu bài học','Mục tiêu gợi ý (theo chuẩn chương trình lớp 9): 1) Nêu được khái niệm axit, bazơ. 2) Phân loại được các chất thường gặp. 3) Vận dụng quỳ tím để nhận biết dung dịch.'],['Tạo hoạt động khởi động','Cho học sinh quan sát nước chanh và nước xà phòng đổi màu quỳ tím, đặt câu hỏi: vì sao hai chất đổi màu khác nhau?'],['Viết bài tập phân hóa','Mức 1: nhận biết 5 chất là axit hay bazơ. Mức 2: viết phương trình điện li. Mức 3: tính nồng độ ion H⁺ trong dung dịch HCl 0,1 M.'],['Thiết kế thí nghiệm an toàn','Thí nghiệm nhỏ giọt dung dịch HCl loãng và NaOH loãng lên giấy quỳ. Dùng kính và găng tay, lượng không quá 2 mL, rửa tay sau khi làm.'],['Tóm tắt thành sơ đồ','Sơ đồ: Axit (HCl, H₂SO₄) → quỳ đỏ, vị chua; Bazơ (NaOH, Ca(OH)₂) → quỳ xanh, nhờn; Muối: sản phẩm trung hòa.']];
+    const s=this.state;
+    return {cur:S[s.sec],doc:s.doc,
+      secs:S.map((t,i)=>({t,cls:i===s.sec?'it on':'it',pick:()=>this.setState({sec:i})})),
+      acts:A.map((a,i)=>({t:a[0],cls:i===s.act?'btn ghost block on':'btn ghost block',pick:()=>this.setState({act:i})})),
+      outTitle:A[s.act][0]+(s.rev?' (bản '+(s.rev+1)+')':''),out:A[s.act][1],
+      insert:()=>this.setState({doc:s.doc+'\n'+A[s.act][1]}),redo:()=>this.setState({rev:s.rev+1})}; } }
+</script>
+</body>
+</html>

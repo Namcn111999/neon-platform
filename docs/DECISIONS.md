@@ -20,6 +20,7 @@
 | D15 | Thêm hai nhóm tính năng thời gian thực: **thách đấu** học sinh với học sinh và **thi 1-1** giáo viên với học sinh; thêm khu **ôn thi vào lớp 10 chuyên** | Chủ dự án yêu cầu; xem BR-RTM, ADR-14/15, bảng `duels*`, `live_*`, `study_*` |
 | D16 | Thiết kế đầy đủ điện thoại (<600), máy tính bảng (600 đến 1024) và máy tính (>=1025) cho học sinh, phụ huynh, giáo viên; có bộ thành phần nền `Base` | Chủ dự án chọn phạm vi này |
 | D17 | Chuẩn kiểm tra đầu vào và bảo mật bắt buộc cho mọi module: `docs/04-api/05-validation-security.md` (lược đồ chặt, CSP, 2FA nhân sự, giới hạn tần suất, webhook idempotent, quét CI); thêm BR-SEC-07..14 và ràng buộc CHECK ở CSDL | Chủ dự án yêu cầu validate và tăng bảo mật |
+| D18 | Thêm **giáo án** theo lớp và chuyên đề, **AI hỗ trợ soạn giáo án và tạo đề nháp**; AI chỉ tạo bản nháp, giáo viên duyệt (BR-AI-01..11, ADR-16, bảng `lesson_plans*`, `ai_jobs`, `ai_daily_usage`) | Chủ dự án yêu cầu |
 
 ## Chờ chốt
 | # | Câu hỏi | Gợi ý |
@@ -43,3 +44,6 @@
 | C17 | Giá buổi 1-1 và tỉ lệ chia với giáo viên; có bán gói nhiều buổi không | Chủ dự án quyết |
 | C18 | Ngưỡng tuổi cần phụ huynh đồng ý ghi hình; thời hạn lưu bản ghi (đề xuất 90 ngày) | Cần tư vấn pháp lý (Nghị định 13/2023) |
 | C19 | WAF/CDN (gợi ý Cloudflare), Turnstile, kho bí mật, ngân sách kiểm thử xâm nhập, người phụ trách bảo mật | Xem mục 12 của tài liệu bảo mật |
+| C20 | Nhà cung cấp mô hình AI, ngân sách tháng và hạn mức theo vai trò (đang giả định 60 lượt mỗi ngày giáo viên, 3.000.000đ mỗi tháng) | Cần chốt trước R3; chọn theo giá, chất lượng tiếng Việt và điều khoản dữ liệu
+| C21 | Học sinh có dùng AI giải thích đáp án không, độ tuổi tối thiểu | Giả định tắt mặc định, phụ huynh bật (BR-AI-10); cần tư vấn pháp lý
+| C22 | Ai duyệt giáo án dùng chung (tổ trưởng chuyên môn hay biên tập viên) | Giả định biên tập viên
