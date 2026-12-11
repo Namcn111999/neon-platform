@@ -27,6 +27,8 @@ Ký hiệu: ✔ có; ◐ có điều kiện (xem chú thích); ✖ không.
 | Chấm tự luận, phúc khảo | ✖ | ✖ | ✖ | ◐4 | ✖ | ✖ | ✖ | ✔ |
 | Quản lý tài liệu | ✖ | ✖ | ✖ | ◐7 | ✖ | ✔ | ✖ | ✔ |
 | Xem doanh thu, đơn hàng | ✖ | ◐8 | ◐8 | ◐9 | ✖ | ✖ | ✔ | ✔ |
+| Đặt giá, đổi giá, cấu hình tài khoản nhận tiền | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✔ | ✔ |
+| Khớp tay giao dịch ngân hàng | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✔ | ✔ |
 | Hoàn tiền, tạo mã giảm giá | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✔ | ✔ |
 | Tặng quyền truy cập thủ công | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✔ | ✔ |
 | Quản lý người dùng và vai trò | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✔ |

@@ -92,6 +92,15 @@
    "title": "Kết quả thanh toán",
    "expand": "fill"
   },
+  "CheckoutQR.dc.html": {
+   "x": 4560,
+   "y": 7730,
+   "w": 1440,
+   "h": 1120,
+   "title": "Thanh toán bằng QR chuyển khoản",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "StudentHome.dc.html": {
    "x": 0,
    "y": 9300,
@@ -194,7 +203,7 @@
    "x": 4560,
    "y": 12840,
    "w": 1440,
-   "h": 800,
+   "h": 900,
    "title": "Dựng đề theo ma trận",
    "expand": "fill"
   },
@@ -315,6 +324,23 @@
    "title": "Quản trị trợ lý AI",
    "expand": "fill"
   },
+  "AdminPricing.dc.html": {
+   "x": 10640,
+   "y": 14820,
+   "w": 1440,
+   "h": 1350,
+   "title": "Bảng giá do quản trị đặt",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AdminBankTx.dc.html": {
+   "x": 12160,
+   "y": 14820,
+   "w": 1440,
+   "h": 860,
+   "title": "Giao dịch ngân hàng và khớp đơn",
+   "expand": "fill"
+  },
   "Mobile.dc.html": {
    "x": 0,
    "y": 16640,
@@ -353,6 +379,14 @@
    "w": 1440,
    "h": 760,
    "title": "Điện thoại: giáo viên",
+   "expand": "fill"
+  },
+  "MobilePay.dc.html": {
+   "x": 7600,
+   "y": 16640,
+   "w": 1440,
+   "h": 760,
+   "title": "Điện thoại: thanh toán QR",
    "expand": "fill"
   },
   "ChuyenHub.dc.html": {
@@ -481,6 +515,7 @@
   "Auth.dc.html",
   "Checkout.dc.html",
   "PayResult.dc.html",
+  "CheckoutQR.dc.html",
   "StudentHome.dc.html",
   "Lesson.dc.html",
   "ExamTake.dc.html",
@@ -508,11 +543,14 @@
   "UsersAudit.dc.html",
   "AdminLibrary.dc.html",
   "AdminAI.dc.html",
+  "AdminPricing.dc.html",
+  "AdminBankTx.dc.html",
   "Mobile.dc.html",
   "MobileStudent2.dc.html",
   "MobileCompete.dc.html",
   "MobileParent.dc.html",
   "MobileTeacher.dc.html",
+  "MobilePay.dc.html",
   "ChuyenHub.dc.html",
   "ChuyenPlan.dc.html",
   "DuelLobby.dc.html",
@@ -548,7 +586,7 @@
    "y": 7480,
    "text": "Tài khoản và thanh toán",
    "kind": "title1",
-   "maxW": 4480
+   "maxW": 6000
   },
   "row3": {
    "x": 0,
@@ -576,14 +614,14 @@
    "y": 14570,
    "text": "Vận hành, kiểm duyệt và tài chính",
    "kind": "title1",
-   "maxW": 10560
+   "maxW": 13600
   },
   "row7": {
    "x": 0,
    "y": 16390,
    "text": "Điện thoại",
    "kind": "title1",
-   "maxW": 7520
+   "maxW": 9040
   },
   "row8": {
    "x": 0,

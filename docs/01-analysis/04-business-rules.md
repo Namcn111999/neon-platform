@@ -20,6 +20,14 @@
 | BR-PAY-13 | Đối soát hằng ngày: so khớp giao dịch của hệ thống với báo cáo cổng. Giao dịch lệch (có bên này không có bên kia, khác số tiền) tạo mục xử lý cho finance. |
 | BR-PAY-14 | Mua cho người khác (phụ huynh mua cho con): entitlement gắn với **người học (beneficiary)**, người trả tiền là **payer**. Hai trường tách bạch. |
 | BR-PAY-15 | Cấp quyền thủ công (tặng khóa) bắt buộc có lý do, người cấp và hạn; hiển thị tách biệt với quyền do mua. |
+| BR-PAY-16 | **Chỉ admin và finance đặt giá.** Mọi sản phẩm thu tiền phải có giá đang hiệu lực (kể cả 0đ nếu miễn phí); không có giá thì không hiển thị nút mua và không tạo được đơn. Giáo viên, biên tập, kiểm duyệt không có quyền đặt giá. |
+| BR-PAY-17 | **Nội dung chuyển khoản do hệ thống sinh cho từng đơn**, không do người dùng nhập. Mẫu: `NEON {mã đơn bỏ dấu gạch} {tên ngắn}`, ví dụ `NEON DH1042 KHOA HOA 9 NANG CAO`. Chữ hoa, không dấu, chỉ chữ và số, tối đa 50 ký tự, duy nhất theo đơn. Đơn nhiều sản phẩm: dùng tên sản phẩm đầu và số lượng còn lại ("KHOA HOA 9 VA 1 SP"). |
+| BR-PAY-18 | Mã QR chứa đúng số tiền của đơn và nội dung ở BR-PAY-17; QR sinh từ chuẩn VietQR của tài khoản nhận tiền đang hoạt động. Đổi tài khoản nhận tiền không ảnh hưởng đơn đang chờ (QR đã sinh vẫn khớp tới khi hết hạn). |
+| BR-PAY-19 | Khớp giao dịch: lấy mã đơn từ nội dung (chịu được ngân hàng thêm tiền tố, đổi hoa thường, thêm khoảng trắng). Đúng mã và **đủ tiền**: đơn `paid` và cấp quyền. **Thiếu tiền**: giữ đơn chờ, không cấp quyền, báo tài chính và hiển thị phần còn thiếu cho người mua. **Thừa tiền**: cấp quyền, đánh dấu phần thừa để hoàn. |
+| BR-PAY-20 | Tiền về sau khi đơn hết hạn: nếu sản phẩm còn bán và giá không đổi thì khôi phục đơn và cấp quyền; ngược lại chuyển cho tài chính hoàn tiền trong 3 ngày làm việc. |
+| BR-PAY-21 | Giao dịch không có mã đơn hoặc mã không tồn tại: trạng thái `unmatched`, tài chính khớp tay trong 7 ngày. Khớp tay bắt buộc có lý do, ghi audit, và người khớp không được tự duyệt đơn do mình tạo. |
+| BR-PAY-22 | Một mã giao dịch ngân hàng chỉ dùng một lần; giao dịch lặp là `duplicate`. Webhook ngân hàng phải qua kiểm khóa bí mật, chữ ký và giới hạn IP của đơn vị trung gian; sai thì từ chối và cảnh báo. |
+| BR-PAY-23 | Đổi giá chỉ áp dụng cho đơn tạo sau thời điểm lưu; đơn đang chờ giữ giá đã chốt (BR-PAY-02). Mỗi kỳ giá không chồng nhau, giá cũ không bị sửa hay xóa. |
 
 ## 2. Quyền truy cập nội dung (BR-ACC)
 | Mã | Quy tắc |

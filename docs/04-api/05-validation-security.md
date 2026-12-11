@@ -130,3 +130,10 @@ Cross-Origin-Resource-Policy: same-site
 - **Lạm dụng chi phí**: hạn mức theo người dùng và ngân sách tháng; ngắt tự động khi vượt 100% ngân sách, cảnh báo ở 80%.
 - **Chất lượng hóa học**: đáp án số, phương trình được kiểm lại bằng bộ chấm và bộ cân bằng phương trình xác định; câu không qua kiểm lại bị đánh dấu "cần xem kỹ".
 - **An toàn thí nghiệm**: bộ lọc đầu ra chặn hướng dẫn điều chế chất nguy hiểm; mọi thí nghiệm có mục an toàn.
+
+## 14. Bảo mật thanh toán chuyển khoản QR
+- Số tiền và nội dung QR do máy chủ tính từ đơn; máy khách chỉ nhận ảnh hoặc chuỗi QR, không bao giờ gửi số tiền.
+- Webhook ngân hàng: khóa bí mật trong tiêu đề, kiểm chữ ký, danh sách IP của đơn vị trung gian, khóa chống phát lại (mã giao dịch), kiểm số tiền khớp đơn trước khi cấp quyền (BR-PAY-19, 22).
+- Đổi tài khoản nhận tiền hoặc giá trên 30% cần xác thực lại và 2FA; ghi audit; gửi cảnh báo email tới mọi quản trị viên (chống tráo số tài khoản để chiếm tiền).
+- Nội dung chuyển khoản không chứa thông tin cá nhân của học sinh.
+- Khớp tay: người khớp không được là người tạo đơn hoặc người nhận quyền; có lý do và ảnh chụp sao kê nếu cần.

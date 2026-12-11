@@ -203,7 +203,7 @@ CREATE TABLE lesson_files (
 -- ============ 4. Thương mại ============
 CREATE TABLE products (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  type text NOT NULL CHECK (type IN ('course','bundle','exam_pack','subscription','document')),
+  type text NOT NULL CHECK (type IN ('course','bundle','exam_pack','subscription','document','live_session')),
   name text NOT NULL,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','archived')),
   access_days int CHECK (access_days IS NULL OR access_days > 0),   -- null = trọn đời
@@ -223,7 +223,10 @@ CREATE TABLE prices (
   list_amount bigint CHECK (list_amount IS NULL OR list_amount >= amount),
   starts_at timestamptz NOT NULL DEFAULT now(),
   ends_at timestamptz,
-  CHECK (ends_at IS NULL OR ends_at > starts_at)
+  created_by uuid REFERENCES users(id),        -- BR-PAY-16: chỉ admin/finance đặt giá, ghi người đặt
+  reason text,
+  CHECK (ends_at IS NULL OR ends_at > starts_at),
+  EXCLUDE USING gist (product_id WITH =, tstzrange(starts_at, ends_at) WITH &&)   -- một sản phẩm không có hai giá cùng lúc
 );
 
 CREATE TABLE coupons (
@@ -248,9 +251,11 @@ CREATE TABLE orders (
   total bigint NOT NULL,
   expires_at timestamptz NOT NULL,
   idempotency_key text NOT NULL,
+  transfer_content text UNIQUE,              -- nội dung chuyển khoản sinh theo đơn (BR-PAY-17)
   paid_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   CHECK (total = subtotal - discount AND total >= 0),
+  CHECK (transfer_content IS NULL OR (length(transfer_content) <= 50 AND transfer_content ~ '^NEON DH[0-9]{3,10}( [A-Z0-9]+)*$' AND position(replace(code,'-','') IN transfer_content) > 0)),
   UNIQUE (payer_id, idempotency_key)
 );
 CREATE INDEX ix_orders_status_exp ON orders (expires_at) WHERE status = 'pending';
@@ -277,7 +282,7 @@ CREATE TABLE coupon_redemptions (
 CREATE TABLE payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id uuid NOT NULL REFERENCES orders(id),
-  provider text NOT NULL CHECK (provider IN ('vnpay','momo','payos')),
+  provider text NOT NULL CHECK (provider IN ('vnpay','momo','payos','bank_qr')),
   provider_txn_id text,
   amount bigint NOT NULL CHECK (amount > 0),
   status text NOT NULL DEFAULT 'initiated' CHECK (status IN ('initiated','succeeded','failed','refunded')),
@@ -970,11 +975,67 @@ CREATE TABLE ai_daily_usage (                  -- hạn mức mỗi ngày theo n
   PRIMARY KEY (user_id, day)
 );
 
+-- ========== Thanh toán chuyển khoản QR và bảng giá do quản trị đặt ==========
+-- Giá chỉ được thêm mới; chỉ cho phép đóng kỳ giá cũ bằng cách đặt ends_at (không sửa số tiền, không xóa).
+CREATE OR REPLACE FUNCTION prices_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'Không xóa giá, chỉ đóng kỳ giá' USING ERRCODE = '42501'; END IF;
+  IF NEW.product_id <> OLD.product_id OR NEW.amount <> OLD.amount OR NEW.list_amount IS DISTINCT FROM OLD.list_amount OR NEW.starts_at <> OLD.starts_at THEN
+    RAISE EXCEPTION 'Chỉ được đặt ends_at của một kỳ giá' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER trg_prices_guard BEFORE UPDATE OR DELETE ON prices FOR EACH ROW EXECUTE FUNCTION prices_guard();
+
+-- Giá đang hiệu lực và sản phẩm bán được (đang bán và có giá). Sản phẩm không có giá thì không đặt hàng được.
+CREATE VIEW current_prices AS
+  SELECT DISTINCT ON (product_id) product_id, amount, list_amount, starts_at, ends_at
+  FROM prices WHERE starts_at <= now() AND (ends_at IS NULL OR ends_at > now()) ORDER BY product_id, starts_at DESC;
+CREATE VIEW sellable_products AS
+  SELECT p.*, c.amount AS price, c.list_amount FROM products p JOIN current_prices c ON c.product_id = p.id WHERE p.status = 'active';
+
+CREATE TABLE bank_accounts (                  -- tài khoản nhận tiền do admin cấu hình; chỉ một tài khoản đang dùng
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  bank_bin text NOT NULL CHECK (bank_bin ~ '^[0-9]{6}$'),
+  bank_name text NOT NULL,
+  account_no text NOT NULL CHECK (account_no ~ '^[0-9]{6,19}$'),
+  account_name text NOT NULL CHECK (account_name ~ '^[A-Z ]{3,60}$'),
+  is_active boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (bank_bin, account_no)
+);
+CREATE UNIQUE INDEX bank_accounts_one_active ON bank_accounts ((true)) WHERE is_active;
+
+-- Giao dịch tiền vào từ ngân hàng (qua webhook của đơn vị trung gian), phân vùng theo tháng, giữ 24 tháng.
+CREATE TABLE bank_transactions (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  received_at timestamptz NOT NULL,
+  account_id uuid NOT NULL REFERENCES bank_accounts(id),
+  bank_txn_ref text NOT NULL,
+  amount bigint NOT NULL CHECK (amount > 0),
+  content text NOT NULL,
+  status text NOT NULL DEFAULT 'unmatched' CHECK (status IN ('matched','unmatched','amount_short','amount_over','late','duplicate','manual')),
+  matched_order_id uuid,
+  matched_by uuid REFERENCES users(id),
+  match_reason text,
+  raw jsonb,
+  raw_purged_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (id, received_at),
+  UNIQUE (account_id, bank_txn_ref, received_at),
+  CHECK (status NOT IN ('matched','amount_over','manual') OR matched_order_id IS NOT NULL),
+  CHECK (status <> 'manual' OR (matched_by IS NOT NULL AND match_reason IS NOT NULL))
+) PARTITION BY RANGE (received_at);
+CREATE TABLE bank_transactions_default PARTITION OF bank_transactions DEFAULT;
+CREATE INDEX ix_bank_tx_status ON bank_transactions (status, received_at DESC) WHERE status <> 'matched';
+CREATE INDEX ix_bank_tx_order ON bank_transactions (matched_order_id) WHERE matched_order_id IS NOT NULL;
+
 -- Phân vùng khởi tạo: tháng hiện tại và 3 tháng tới; outbox 7 ngày tới. Tác vụ định kỳ gọi lại hằng ngày.
 DO $$ BEGIN
   PERFORM create_month_partitions('audit_logs', current_date, 4);
   PERFORM create_month_partitions('notifications', current_date, 4);
   PERFORM create_month_partitions('ai_jobs', current_date, 4);
+  PERFORM create_month_partitions('bank_transactions', current_date, 4);
   PERFORM create_month_partitions('document_downloads', current_date, 4);
   PERFORM create_day_partitions('outbox_events', current_date, 7);
 END $$;

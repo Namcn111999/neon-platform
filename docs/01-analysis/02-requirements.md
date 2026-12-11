@@ -103,6 +103,11 @@ Mức ưu tiên: **M** (Must, bắt buộc cho phát hành đó), **S** (Should)
 | PAY-09 | Đơn treo (chờ thanh toán) tự hết hạn và hủy; khôi phục nếu tiền về muộn | M | R1 |
 | PAY-10 | Thuê bao định kỳ và gia hạn | C | R4 |
 | PAY-11 | Chia sẻ doanh thu cho giáo viên, bảng kê và kỳ thanh toán | C | R4 |
+| PAY-12 | Quản trị và tài chính đặt giá mọi thứ cần thu tiền (khóa, tài liệu, gói đề, buổi thi 1-1, thuê bao); giáo viên chỉ đề nghị bán, không đặt giá; sản phẩm không có giá thì không bán được | M | R1 |
+| PAY-13 | Lịch sử giá, giá khuyến mãi theo thời gian, đổi giá chỉ áp cho đơn mới, đổi giá trên 30% cần xác thực lại | M | R1 |
+| PAY-14 | Thanh toán chuyển khoản: hệ thống sinh **mã QR VietQR** kèm số tiền và **nội dung chuyển khoản tự sinh theo nội dung mua** (mã đơn và tên ngắn của sản phẩm), có đồng hồ hết hạn và tự cập nhật khi tiền về | M | R1 |
+| PAY-15 | Tự khớp giao dịch ngân hàng với đơn theo mã đơn; xử lý thiếu tiền, thừa tiền, sai nội dung, đến muộn | M | R1 |
+| PAY-16 | Màn quản trị giao dịch ngân hàng: danh sách cần xử lý, khớp tay có lý do và audit; cấu hình tài khoản nhận tiền | M | R1 |
 
 ## H. Nội dung công khai và SEO (SEO)
 | ID | Yêu cầu | Ưu | R |

@@ -21,6 +21,7 @@
 | D16 | Thiết kế đầy đủ điện thoại (<600), máy tính bảng (600 đến 1024) và máy tính (>=1025) cho học sinh, phụ huynh, giáo viên; có bộ thành phần nền `Base` | Chủ dự án chọn phạm vi này |
 | D17 | Chuẩn kiểm tra đầu vào và bảo mật bắt buộc cho mọi module: `docs/04-api/05-validation-security.md` (lược đồ chặt, CSP, 2FA nhân sự, giới hạn tần suất, webhook idempotent, quét CI); thêm BR-SEC-07..14 và ràng buộc CHECK ở CSDL | Chủ dự án yêu cầu validate và tăng bảo mật |
 | D18 | Thêm **giáo án** theo lớp và chuyên đề, **AI hỗ trợ soạn giáo án và tạo đề nháp**; AI chỉ tạo bản nháp, giáo viên duyệt (BR-AI-01..11, ADR-16, bảng `lesson_plans*`, `ai_jobs`, `ai_daily_usage`) | Chủ dự án yêu cầu |
+| D19 | Mọi thứ thu tiền (khóa, tài liệu, gói đề, buổi thi 1-1) do **admin hoặc tài chính đặt giá**; thanh toán chuyển khoản sinh **QR VietQR với nội dung tự sinh theo đơn** (`NEON DH1042 KHOA HOA 9 NANG CAO`) và tự khớp tiền về (BR-PAY-16..23, ADR-17) | Chủ dự án yêu cầu |
 
 ## Chờ chốt
 | # | Câu hỏi | Gợi ý |
@@ -47,3 +48,5 @@
 | C20 | Nhà cung cấp mô hình AI, ngân sách tháng và hạn mức theo vai trò (đang giả định 60 lượt mỗi ngày giáo viên, 3.000.000đ mỗi tháng) | Cần chốt trước R3; chọn theo giá, chất lượng tiếng Việt và điều khoản dữ liệu
 | C21 | Học sinh có dùng AI giải thích đáp án không, độ tuổi tối thiểu | Giả định tắt mặc định, phụ huynh bật (BR-AI-10); cần tư vấn pháp lý
 | C22 | Ai duyệt giáo án dùng chung (tổ trưởng chuyên môn hay biên tập viên) | Giả định biên tập viên
+| C23 | Đơn vị trung gian nhận biến động số dư (PayOS, SePay, Casso) và ngân hàng nhận tiền; phí và độ trễ | Cần chốt trước R1; ảnh hưởng ADR-17
+| C24 | Thời hạn giữ đơn chuyển khoản (đề xuất 30 phút) và chính sách tiền về muộn, hoàn phần thừa (đề xuất hoàn trong 3 ngày làm việc) | Chủ dự án quyết cùng C11

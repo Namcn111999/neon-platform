@@ -12,8 +12,10 @@ Cập nhật lần cuối: 2026-12-10 (cuối ngày)
 - **Bổ sung theo yêu cầu mới (D15, D16)**: bộ thành phần nền; điện thoại và máy tính bảng cho học sinh, phụ huynh, giáo viên; khu ôn thi chuyên; thách đấu; thi 1-1 giáo viên và học sinh (tổng 51 bảng thiết kế). Thêm yêu cầu nhóm L, quy tắc BR-RTM-01..12, ADR-14/15, 11 bảng mới trong `db/schema.sql` (kiểm 36 bất biến, đạt), endpoint và sự kiện WebSocket.
 - **Bảo mật và kiểm tra dữ liệu (D17)**: `docs/04-api/05-validation-security.md`, BR-SEC-07..14, 7 ràng buộc CHECK mới ở CSDL (tổng 43 kiểm tra, đạt).
 - **Giáo án và AI (D18)**: màn LessonPlans, LessonPlanEditor (AI), AIExamGen, AdminAI, ParentReport; thống nhất menu giáo viên, quản trị, phụ huynh; yêu cầu LPL, AIA, FAM-05; BR-AI-01..11; ADR-16; 4 bảng mới, kiểm tra CSDL đạt.
+- **Bảng giá và thanh toán QR (D19)**: màn AdminPricing, AdminBankTx, CheckoutQR, MobilePay; PAY-12..16, BR-PAY-16..23, ADR-17; bảng `bank_accounts`, `bank_transactions` (phân vùng), kỳ giá không chồng và chỉ thêm, nội dung chuyển khoản có ràng buộc mẫu; kiểm tra CSDL đạt.
 
 ## Đang chờ
+- Chốt C23, C24 (đơn vị trung gian nhận tiền, thời hạn đơn và hoàn tiền thừa).
 - Chốt C20 đến C22 (nhà cung cấp AI và ngân sách, AI cho học sinh, người duyệt giáo án).
 - Chốt C15 đến C18 (công thức điểm thách đấu, nhà cung cấp video, giá buổi 1-1, ghi hình và tuổi).
 - Chủ dự án duyệt phân tích và kiến trúc (xem các mục "Chờ chốt" trong `DECISIONS.md`, nhất là C1 đến C4, C9).

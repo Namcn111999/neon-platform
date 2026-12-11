@@ -28,6 +28,7 @@ Bản xem trước trực tuyến (canvas): https://claude.ai/artifact/EN1iQ2dqv
 | Giáo viên | TeacherHome, CourseEditor, LessonEditor, QuestionEditor, ExamBuilder, DocUpload, ExamImport, Grading | CAT, EXM-05/09/14/18/19, DOC-07 |
 | Giáo án và AI | LessonPlans, LessonPlanEditor, AIExamGen (giáo viên); AdminAI (quản trị) | LPL, AIA, BR-AI |
 | Phụ huynh | Parent, ParentReport | FAM |
+| Giá và thanh toán QR | AdminPricing, AdminBankTx, CheckoutQR, MobilePay | PAY-12..16 |
 | Vận hành | AdminHome, AdminLibrary, Moderation, Orders, RefundsCoupons, UsersAudit | ADM, PAY, COM |
 | Điện thoại | Mobile, MobileStudent2, MobileCompete, MobileParent, MobileTeacher (20 màn) | Web responsive |
 | Máy tính bảng | TabletStudent, TabletCompete, TabletTeacher, TabletParent (8 màn) | Web responsive |

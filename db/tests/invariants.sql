@@ -110,6 +110,30 @@ SELECT expect_fail('lượt AI bị chặn thiếu lý do', $q$INSERT INTO ai_jo
 SELECT expect_fail('hạn mức âm', $q$INSERT INTO ai_daily_usage VALUES ('00000000-0000-0000-0000-000000000001',current_date,-1)$q$);
 INSERT INTO r VALUES ('lượt AI nằm đúng phân vùng tháng', (SELECT count(*)=1 FROM ai_jobs) AND (SELECT count(*)=0 FROM ai_jobs_default));
 
+
+-- bảng giá và chuyển khoản QR
+INSERT INTO prices (product_id,amount,list_amount,created_by,reason) VALUES ('00000000-0000-0000-0000-0000000000a1',490000,590000,'00000000-0000-0000-0000-000000000001','giá mở bán');
+SELECT expect_fail('hai giá cùng lúc cho một sản phẩm', $q$INSERT INTO prices (product_id,amount) VALUES ('00000000-0000-0000-0000-0000000000a1',300000)$q$);
+SELECT expect_fail('sửa số tiền của giá cũ', $q$UPDATE prices SET amount=1 WHERE product_id='00000000-0000-0000-0000-0000000000a1'$q$);
+SELECT expect_fail('xóa giá', $q$DELETE FROM prices$q$);
+INSERT INTO r VALUES ('sản phẩm có giá thì bán được', (SELECT price=490000 FROM sellable_products WHERE id='00000000-0000-0000-0000-0000000000a1'));
+UPDATE prices SET ends_at = now() + interval '1 second' WHERE product_id='00000000-0000-0000-0000-0000000000a1';
+INSERT INTO products (id,type,name,status) VALUES ('00000000-0000-0000-0000-0000000000a2','document','Chưa có giá','active');
+INSERT INTO r VALUES ('sản phẩm chưa có giá không nằm trong danh sách bán', (SELECT count(*)=0 FROM sellable_products WHERE id='00000000-0000-0000-0000-0000000000a2'));
+SELECT expect_fail('nội dung chuyển khoản sai mẫu', $q$INSERT INTO orders (code,payer_id,subtotal,discount,total,expires_at,idempotency_key,transfer_content) VALUES ('DH-3001','00000000-0000-0000-0000-000000000002',100,0,100,now(),'k31','chuyen tien hoc phi')$q$);
+SELECT expect_fail('nội dung chuyển khoản thiếu mã đơn', $q$INSERT INTO orders (code,payer_id,subtotal,discount,total,expires_at,idempotency_key,transfer_content) VALUES ('DH-3002','00000000-0000-0000-0000-000000000002',100,0,100,now(),'k32','NEON DH9999 KHOA HOA')$q$);
+SELECT expect_fail('nội dung chuyển khoản quá 50 ký tự', $q$INSERT INTO orders (code,payer_id,subtotal,discount,total,expires_at,idempotency_key,transfer_content) VALUES ('DH-3003','00000000-0000-0000-0000-000000000002',100,0,100,now(),'k33','NEON DH3003 ABCDEFGHIJ ABCDEFGHIJ ABCDEFGHIJ ABCDEFGH')$q$);
+INSERT INTO orders (code,payer_id,subtotal,discount,total,expires_at,idempotency_key,transfer_content) VALUES ('DH-3004','00000000-0000-0000-0000-000000000002',100,0,100,now()+interval '30 min','k34','NEON DH3004 KHOA HOA 9 NANG CAO');
+SELECT expect_fail('trùng nội dung chuyển khoản', $q$INSERT INTO orders (code,payer_id,subtotal,discount,total,expires_at,idempotency_key,transfer_content) VALUES ('DH-3005','00000000-0000-0000-0000-000000000002',100,0,100,now(),'k35','NEON DH3004 KHOA HOA 9 NANG CAO')$q$);
+INSERT INTO bank_accounts (id,bank_bin,bank_name,account_no,account_name,is_active) VALUES ('00000000-0000-0000-0000-0000000000b9','970436','Vietcombank','0123456789','CONG TY NEON EDU',true);
+SELECT expect_fail('hai tài khoản nhận tiền cùng hoạt động', $q$INSERT INTO bank_accounts (bank_bin,bank_name,account_no,account_name,is_active) VALUES ('970415','VietinBank','9876543210','CONG TY NEON EDU',true)$q$);
+SELECT expect_fail('tên chủ tài khoản có dấu', $q$INSERT INTO bank_accounts (bank_bin,bank_name,account_no,account_name) VALUES ('970415','VietinBank','9876543211','CÔNG TY NEON')$q$);
+INSERT INTO bank_transactions (received_at,account_id,bank_txn_ref,amount,content) VALUES (now(),'00000000-0000-0000-0000-0000000000b9','FT001',100,'hoc phi');
+SELECT expect_fail('giao dịch ngân hàng trùng mã', $q$INSERT INTO bank_transactions (received_at,account_id,bank_txn_ref,amount,content) SELECT received_at,account_id,bank_txn_ref,amount,content FROM bank_transactions LIMIT 1$q$);
+SELECT expect_fail('khớp tay thiếu lý do', $q$INSERT INTO bank_transactions (received_at,account_id,bank_txn_ref,amount,content,status,matched_order_id,matched_by) VALUES (now(),'00000000-0000-0000-0000-0000000000b9','FT002',100,'x','manual','00000000-0000-0000-0000-0000000000b1','00000000-0000-0000-0000-000000000001')$q$);
+SELECT expect_fail('đã khớp nhưng không có đơn', $q$INSERT INTO bank_transactions (received_at,account_id,bank_txn_ref,amount,content,status) VALUES (now(),'00000000-0000-0000-0000-0000000000b9','FT003',100,'x','matched')$q$);
+INSERT INTO r VALUES ('giao dịch ngân hàng vào đúng phân vùng tháng', (SELECT count(*)=1 FROM bank_transactions) AND (SELECT count(*)=0 FROM bank_transactions_default));
+
 SELECT name, CASE WHEN ok THEN 'ĐẠT' ELSE 'HỎNG' END AS kq FROM r ORDER BY ok, name;
 SELECT CASE WHEN bool_and(ok) THEN 'TẤT CẢ ĐẠT' ELSE 'CÓ LỖI' END AS tong FROM r;
 ROLLBACK;

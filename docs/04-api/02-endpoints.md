@@ -154,3 +154,17 @@ Máy khách gửi: `duel:answer {duelId, position, answer}`, `duel:ready`, `live
 | `GET /admin/ai/usage`, `GET|PUT /admin/ai/settings`, `GET /admin/ai/jobs` | admin | Hạn mức, ngân sách, bộ lọc an toàn, nhật ký (không có nội dung lời nhắc quá 30 ngày) |
 | `GET /parents/children/:id/report?week=` | phụ huynh | Báo cáo tuần (ParentReport); `.pdf` để tải |
 Mọi endpoint AI: Idempotency-Key, giới hạn 60 lượt mỗi ngày mỗi giáo viên, trả `429` kèm thời điểm được dùng lại khi hết hạn mức, `503` khi AI tạm ngưng (các chức năng thủ công không bị ảnh hưởng).
+
+## Bảng giá và thanh toán chuyển khoản QR
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /admin/pricing?type&status&cursor` | admin, finance | Danh sách sản phẩm kèm giá hiện hành; cờ thiếu giá |
+| `PUT /admin/products/:id/price` | admin, finance | `{amount, listAmount, startsAt, endsAt, reason}`; đóng kỳ giá cũ, thêm kỳ mới; đổi trên 30% cần xác thực lại; ghi audit |
+| `GET /admin/products/:id/price-history` | admin, finance | Lịch sử giá |
+| `POST /teacher/products/:id/sale-request` | giáo viên | Đề nghị bán một khóa, tài liệu, đề; không có trường giá |
+| `POST /orders` | đã đăng nhập | Idempotency-Key; từ chối nếu sản phẩm không có giá. Với `method: "bank_qr"` trả `{orderCode, amount, expiresAt, bank:{name, accountNo, accountName}, transferContent, qrPayload, qrImageUrl}` |
+| `GET /orders/:code/payment` | chủ đơn | Trạng thái `pending/paid/short/expired`, phần còn thiếu; client hỏi mỗi 3 giây tối đa 10 phút rồi chuyển sang sự kiện `order:paid` qua WebSocket |
+| `POST /webhooks/bank/:provider` | trung gian | Xác thực khóa và chữ ký; idempotent theo mã giao dịch; trả `200` nhanh, xử lý khớp ở hàng đợi `critical` |
+| `GET /admin/bank-transactions?status=&cursor` | admin, finance | Giao dịch cần xử lý; khoảng ngày tối đa 90 ngày |
+| `POST /admin/bank-transactions/:id/match` | admin, finance | `{orderCode, reason}`; ghi audit, kiểm số tiền |
+| `GET|PUT /admin/bank-accounts` | admin | Tài khoản nhận tiền (xác thực lại, chỉ một tài khoản hoạt động) |
