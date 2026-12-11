@@ -1,17 +1,21 @@
 # syntax=docker/dockerfile:1.7
-# One multi-stage Dockerfile for all apps. Build a target with: docker build --target api|worker|web .
+# One multi-stage Dockerfile for all apps. Build a target with: docker build --target api|worker|web|migrate .
 FROM node:22-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable
 WORKDIR /repo
 
 FROM base AS build
+# Baked into the web bundle: "production" hides the demo-account warning on the QR page.
+ARG NEXT_PUBLIC_APP_ENV=staging
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ENV NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm build
 
 FROM base AS api
-ENV NODE_ENV=production
+ENV NODE_ENV=production MEDIA_DIR=/repo/media
 COPY --from=build /repo /repo
 WORKDIR /repo/apps/api
 USER node
@@ -26,9 +30,10 @@ WORKDIR /repo/apps/worker
 USER node
 CMD ["node", "dist/main.js"]
 
+# Runs migrations, then seeds the curriculum tree (and demo data when SEED=demo).
 FROM base AS migrate
 COPY --from=build /repo /repo
-CMD ["node", "db/migrate.mjs"]
+CMD ["sh", "-c", "node db/migrate.mjs && node apps/api/dist/scripts/seed.js ${SEED:-taxonomy}"]
 
 FROM node:22-alpine AS web
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000

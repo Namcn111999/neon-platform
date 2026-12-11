@@ -1,4 +1,4 @@
-/** Public route slugs (Vietnamese, SEO-friendly). Sections not built yet render a "coming soon" page. */
+/** Public route slugs (Vietnamese, SEO-friendly). */
 export const routes = {
   home: '/',
   courses: '/khoa-hoc',
@@ -8,11 +8,22 @@ export const routes = {
   knowledge: '/kien-thuc',
   login: '/dang-nhap',
   signup: '/dang-ky',
+  learn: '/hoc',
+  account: '/tai-khoan',
+  teacher: '/giao-vien',
+  admin: '/quan-tri',
   refund: '/chinh-sach-hoan-tien',
   terms: '/dieu-khoan',
   privacy: '/bao-mat',
 } as const;
 
-export const upcomingSections = Object.values(routes)
-  .filter((r) => r !== '/')
-  .map((r) => r.slice(1));
+/** Sections planned for later releases (R2-R4) or waiting for legal text (C9, C11). */
+export const upcomingSections = [
+  'thu-vien',
+  'de-thi',
+  'cong-dong',
+  'kien-thuc',
+  'chinh-sach-hoan-tien',
+  'dieu-khoan',
+  'bao-mat',
+];

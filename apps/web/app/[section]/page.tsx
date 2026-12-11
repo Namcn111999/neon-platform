@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { t } from '@/lib/i18n';
+import { getMe } from '@/lib/api';
 import { routes, upcomingSections } from '@/lib/routes';
 
 export const dynamicParams = false;
@@ -21,9 +22,10 @@ export default async function UpcomingSection({
   const { section } = await params;
   if (!upcomingSections.includes(section)) notFound();
   const m = t();
+  const me = await getMe();
   return (
     <>
-      <SiteHeader m={m.nav} />
+      <SiteHeader m={m.nav} me={me} />
       <main className="section">
         <div className="page">
           <div className="empty" style={{ maxWidth: 560, margin: '40px auto' }}>

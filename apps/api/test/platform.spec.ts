@@ -58,7 +58,8 @@ describe('platform', () => {
 
   it('denies routes that are not explicitly public (default deny)', async () => {
     const res = await request(app.getHttpServer()).get('/v1/probe-private').expect(401);
-    expect(res.body.message).not.toContain('should never be returned');
+    expect(res.body.error.code).toBe('AUTH_REQUIRED');
+    expect(JSON.stringify(res.body)).not.toContain('should never be returned');
   });
 
   it('sets security headers and echoes a request id', async () => {

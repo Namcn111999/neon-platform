@@ -8,3 +8,9 @@ dist/
 .next/
 coverage/
 *.tsbuildinfo
+
+# server secrets and backups
+deploy/.env
+deploy/backups/*
+!deploy/backups/.gitkeep
+!deploy/.env.production.example

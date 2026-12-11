@@ -1,9 +1,11 @@
 import { Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
+import { createDb, createPool, type Db } from '@neon/db';
 import Redis from 'ioredis';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { APP_CONFIG, AppConfig } from '../config';
 
 export const PG_POOL = Symbol('PG_POOL');
+export const DB = Symbol('DB');
 export const REDIS = Symbol('REDIS');
 
 @Global()
@@ -12,13 +14,12 @@ export const REDIS = Symbol('REDIS');
     {
       provide: PG_POOL,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) =>
-        new Pool({
-          connectionString: config.databaseUrl,
-          max: 10,
-          // Query budget (04-data-growth.md): no statement may run unbounded.
-          statement_timeout: 5000,
-        }),
+      useFactory: (config: AppConfig) => createPool(config.databaseUrl, 10),
+    },
+    {
+      provide: DB,
+      inject: [PG_POOL],
+      useFactory: (pool: Pool) => createDb(pool),
     },
     {
       provide: REDIS,
@@ -27,15 +28,15 @@ export const REDIS = Symbol('REDIS');
         new Redis(config.redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1 }),
     },
   ],
-  exports: [PG_POOL, REDIS],
+  exports: [PG_POOL, DB, REDIS],
 })
 export class DatabaseModule implements OnApplicationShutdown {
   constructor(
-    @Inject(PG_POOL) private readonly pool: Pool,
+    @Inject(DB) private readonly db: Db,
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   async onApplicationShutdown(): Promise<void> {
-    await Promise.allSettled([this.pool.end(), this.redis.quit()]);
+    await Promise.allSettled([this.db.destroy(), this.redis.quit()]);
   }
 }

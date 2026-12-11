@@ -22,6 +22,11 @@
 | D17 | Chuẩn kiểm tra đầu vào và bảo mật bắt buộc cho mọi module: `docs/04-api/05-validation-security.md` (lược đồ chặt, CSP, 2FA nhân sự, giới hạn tần suất, webhook idempotent, quét CI); thêm BR-SEC-07..14 và ràng buộc CHECK ở CSDL | Chủ dự án yêu cầu validate và tăng bảo mật |
 | D18 | Thêm **giáo án** theo lớp và chuyên đề, **AI hỗ trợ soạn giáo án và tạo đề nháp**; AI chỉ tạo bản nháp, giáo viên duyệt (BR-AI-01..11, ADR-16, bảng `lesson_plans*`, `ai_jobs`, `ai_daily_usage`) | Chủ dự án yêu cầu |
 | D20 | **Bắt đầu Giai đoạn 5, Phát triển, từ M0**; repo GitHub `Namcn111999/neon-platform`. Công cụ M0: pnpm workspace, Jest (API NestJS) và Vitest (còn lại), bộ chạy migration SQL tối giản lấy `db/schema.sql` làm mốc gốc `0000_baseline` | Chủ dự án yêu cầu xây dựng website, 2026-12-11 |
+| D21 | **Làm hết R1** (M1 đến M4) trước, theo thứ tự định danh → danh mục → thương mại QR → học tập; dùng **dữ liệu mẫu** ở môi trường thử (đánh dấu `is_demo`, xóa bằng `db/purge-demo.sql`), không đưa dữ liệu mẫu lên bản chính thức; Claude viết sẵn bộ triển khai, **chủ dự án tự chạy trên VPS** (`docs/05-deploy.md`) | Chủ dự án chọn, 2026-12-11 |
+| D22 | Chốt C25, C26: **Kysely** (SQL có kiểu, sinh kiểu từ CSDL bằng `pnpm db:codegen`) và **Zod** (lược đồ chặt, từ chối trường lạ) | Chủ dự án chọn, 2026-12-11 |
+| D23 | Webhook ngân hàng: viết sẵn bộ chuyển đổi **SePay** (HMAC `X-SePay-Signature` hoặc `Authorization: Apikey`, đối chiếu tài liệu chính thức 2026-12-11); C23 vẫn để chủ dự án chốt. Môi trường thử có **giả lập tiền về** cho kế toán, hệ thống từ chối bật ở production | Đề xuất khi làm M3, 2026-12-11 |
+| D24 | Video môi trường thử dùng nhà cung cấp `demo` (MP4 qua URL ký có hạn gắn người xem, cùng cơ chế giới hạn thiết bị); Bunny/Cloudflare làm khi chốt C7 | Đề xuất khi làm M4, 2026-12-11 |
+| D25 | Phân quyền CSDL ở máy chủ: ứng dụng dùng `neon_app` (chỉ DML), migration và tạo phân vùng dùng tài khoản chủ | Theo `05-validation-security.md`, 2026-12-11 |
 | D19 | Mọi thứ thu tiền (khóa, tài liệu, gói đề, buổi thi 1-1) do **admin hoặc tài chính đặt giá**; thanh toán chuyển khoản sinh **QR VietQR với nội dung tự sinh theo đơn** (`NEON DH1042 KHOA HOA 9 NANG CAO`) và tự khớp tiền về (BR-PAY-16..23, ADR-17) | Chủ dự án yêu cầu |
 
 ## Chờ chốt
@@ -51,6 +56,5 @@
 | C22 | Ai duyệt giáo án dùng chung (tổ trưởng chuyên môn hay biên tập viên) | Giả định biên tập viên
 | C23 | Đơn vị trung gian nhận biến động số dư (PayOS, SePay, Casso) và ngân hàng nhận tiền; phí và độ trễ | Cần chốt trước R1; ảnh hưởng ADR-17
 | C24 | Thời hạn giữ đơn chuyển khoản (đề xuất 30 phút) và chính sách tiền về muộn, hoàn phần thừa (đề xuất hoàn trong 3 ngày làm việc) | Chủ dự án quyết cùng C11
-| C25 | Lớp truy vấn cho mã ứng dụng: Kysely (SQL có kiểu, hợp với lược đồ viết tay hiện có), Drizzle hay Prisma | Gợi ý Kysely hoặc Drizzle vì lược đồ đã viết bằng SQL và có phân vùng, trigger; chốt trước M1
-| C26 | Thư viện kiểm tra đầu vào: Zod hay class-validator (`05-validation-security.md` mục 1 yêu cầu chọn một) | Gợi ý Zod để dùng chung lược đồ giữa web và API; chốt trước M1
-| C27 | Nơi đặt môi trường thử (staging) và cách triển khai (VPS + Docker Compose, dịch vụ container quản lý) | Gắn với C1; cần để hoàn tất tiêu chí M0 "triển khai được lên môi trường thử"
+| C27 | Nhà cung cấp VPS cho môi trường thử | Bộ triển khai VPS + Docker Compose + Caddy đã sẵn (D21); chỉ cần chọn nhà cung cấp và tên miền
+| C28 | Nhà cung cấp email giao dịch (SMTP) | Hiện email chỉ ghi vào log của worker; cần trước khi mở cho người dùng thật

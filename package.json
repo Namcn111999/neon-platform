@@ -15,15 +15,20 @@
     "test": "pnpm build:shared && pnpm -r test",
     "db:migrate": "node db/migrate.mjs",
     "db:test": "node db/run-invariants.mjs",
-    "build:shared": "pnpm --filter @neon/shared build"
+    "build:shared": "pnpm --filter @neon/shared --filter @neon/db build",
+    "db:codegen": "kysely-codegen --dialect postgres --url \"$DATABASE_URL\" --out-file packages/db/src/schema.ts --camel-case && sed -i \"s/^export type Int8 = ColumnType<string, /export type Int8 = ColumnType<bigint, /\" packages/db/src/schema.ts",
+    "seed:taxonomy": "node apps/api/dist/scripts/seed.js taxonomy",
+    "seed:demo": "node apps/api/dist/scripts/seed.js demo"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "eslint": "^9.17.0",
     "globals": "^15.14.0",
+    "kysely": "~0.28.20",
+    "kysely-codegen": "~0.17.0",
+    "pg": "^8.13.1",
     "prettier": "^3.4.2",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.18.1",
-    "pg": "^8.13.1"
+    "typescript-eslint": "^8.18.1"
   }
 }

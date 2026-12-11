@@ -10,13 +10,17 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@neon/db": "workspace:*",
     "@neon/shared": "workspace:*",
     "bullmq": "^5.34.0",
     "ioredis": "^5.4.2",
+    "kysely": "~0.28.20",
+    "nodemailer": "^10.6.6",
     "pino": "^9.6.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "@types/nodemailer": "^8.0.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"

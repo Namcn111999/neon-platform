@@ -1,14 +1,24 @@
 import Link from 'next/link';
+import { CourseCard, type CourseSummary } from '@/components/CourseCard';
 import { PhIndicator } from '@/components/PhIndicator';
+import { apiGet, getMe } from '@/lib/api';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { t } from '@/lib/i18n';
 import { routes } from '@/lib/routes';
 
-// Featured courses and exams come from the catalog API (M2). Until then the page shows
-// honest empty states: no invented teachers, prices or numbers (CLAUDE.md).
-export default function HomePage() {
+// Featured courses come from the catalog API; with no published course the page shows an honest
+// empty state: no invented teachers, prices or numbers (CLAUDE.md). Exams arrive with R2.
+export default async function HomePage() {
   const m = t();
+  const [me, courses] = await Promise.all([
+    getMe(),
+    apiGet<{ items: CourseSummary[] }>('/courses?limit=6', {
+      anonymous: true,
+      revalidate: 60,
+    }).catch(() => null),
+  ]);
+  const featured = courses?.items ?? [];
   const levels = [
     {
       formula: ['H', '2', 'O'],
@@ -27,7 +37,7 @@ export default function HomePage() {
 
   return (
     <>
-      <SiteHeader m={m.nav} />
+      <SiteHeader m={m.nav} me={me} />
       <main>
         <section className="section" style={{ paddingTop: 64 }}>
           <div className="page two" style={{ gap: 48, alignItems: 'center' }}>
@@ -103,13 +113,21 @@ export default function HomePage() {
               <h2>{m.featured.title}</h2>
               <p className="muted">{m.featured.lead}</p>
             </div>
-            <div className="empty">
-              <div className="ico">
-                <span className="ic ic-book lg" />
+            {featured.length > 0 ? (
+              <div className="grid g-auto-l">
+                {featured.map((c) => (
+                  <CourseCard key={c.id} c={c} />
+                ))}
               </div>
-              <h3>{m.featured.emptyTitle}</h3>
-              <p className="muted sm">{m.featured.emptyBody}</p>
-            </div>
+            ) : (
+              <div className="empty">
+                <div className="ico">
+                  <span className="ic ic-book lg" />
+                </div>
+                <h3>{m.featured.emptyTitle}</h3>
+                <p className="muted sm">{m.featured.emptyBody}</p>
+              </div>
+            )}
           </div>
         </section>
 
