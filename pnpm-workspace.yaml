@@ -9,4 +9,4 @@ onlyBuiltDependencies:
   - sharp
   - unrs-resolver
 overrides:
-  "next>postcss": "^8.5.23"
+  'next>postcss': '^8.5.23'
