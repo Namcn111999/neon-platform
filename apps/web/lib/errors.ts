@@ -47,21 +47,47 @@ const MESSAGES: Record<string, string> = {
   CANNOT_DEMOTE_SELF: 'Bạn không thể tự bỏ quyền quản trị của mình.',
   CANNOT_SUSPEND_SELF: 'Bạn không thể tự khóa tài khoản của mình.',
   INVITE_INVALID: 'Mã liên kết không đúng.',
+  MFA_SETUP_REQUIRED: 'Tài khoản nhân sự cần bật xác thực hai lớp trước khi dùng chức năng này.',
+  MFA_CODE_INVALID: 'Mã xác thực không đúng hoặc đã được dùng.',
+  MFA_CHALLENGE_EXPIRED: 'Phiên xác thực đã hết hạn, vui lòng đăng nhập lại.',
+  MFA_ALREADY_ENABLED: 'Xác thực hai lớp đã được bật.',
+  MFA_NOT_ENABLED: 'Xác thực hai lớp chưa được bật.',
+  OAUTH_FAILED: 'Đăng nhập Google không thành công, vui lòng thử lại.',
+  OAUTH_STATE_INVALID: 'Phiên đăng nhập Google đã hết hạn, vui lòng thử lại.',
+  GATEWAY_NOT_AVAILABLE: 'Phương thức thanh toán này chưa sẵn sàng.',
+  GATEWAY_UNAVAILABLE: 'Cổng thanh toán đang không phản hồi, hãy thử phương thức khác.',
+  FILE_TYPE_NOT_ALLOWED: 'Chỉ nhận tệp PDF.',
+  FILE_TOO_LARGE: 'Tệp quá lớn.',
+  TOO_MANY_FILES: 'Mỗi tài liệu tối đa 10 tệp.',
+  UPLOAD_INCOMPLETE: 'Tải lên chưa hoàn tất, vui lòng thử lại.',
+  UPLOAD_FAILED: 'Tải tệp lên không thành công, vui lòng thử lại.',
+  DOCUMENT_LOCKED: 'Tài liệu đang chờ duyệt hoặc đã xuất bản, chưa sửa được.',
+  DOCUMENT_INVALID: 'Chỉ gắn được tài liệu đã xuất bản.',
+  FILE_NOT_CLEAN: 'Mọi tệp phải được quét sạch trước khi xuất bản.',
+  DOWNLOAD_LIMIT: 'Bạn đã đạt giới hạn tải xuống trong ngày.',
+  NOT_PUBLISHED: 'Chỉ gỡ được nội dung đã xuất bản.',
 };
 
 const PROBLEMS: Record<string, string> = {
+  NO_FILES: 'chưa có tệp PDF',
+  SCAN_PENDING: 'tệp đang được quét virus, thử lại sau ít phút',
+  FILE_REJECTED: 'có tệp bị từ chối khi quét',
+  LICENSE_UNKNOWN: 'chưa khai nguồn và quyền sử dụng',
   NO_LESSONS: 'chưa có bài học nào',
   VIDEO_NOT_READY: 'bài video chưa có video sẵn sàng',
   EMPTY_DOCUMENT: 'bài đọc chưa có nội dung',
 };
 
 export function errorMessage(code: string, details: Record<string, unknown> = {}): string {
-  if (code === 'COURSE_INCOMPLETE' && Array.isArray(details.problems)) {
+  if (
+    (code === 'COURSE_INCOMPLETE' || code === 'DOCUMENT_INCOMPLETE') &&
+    Array.isArray(details.problems)
+  ) {
     const list = (details.problems as string[]).map((p) => {
       const [k, title] = p.split(':');
       return `${PROBLEMS[k!] ?? k}${title ? ` (${title})` : ''}`;
     });
-    return `Khóa chưa đủ điều kiện gửi duyệt: ${list.join('; ')}.`;
+    return `${code === 'COURSE_INCOMPLETE' ? 'Khóa' : 'Tài liệu'} chưa đủ điều kiện gửi duyệt: ${list.join('; ')}.`;
   }
   if (code === 'RATE_LIMITED' && typeof details.retryAfter === 'number') {
     return `Bạn thao tác quá nhanh. Thử lại sau ${details.retryAfter} giây.`;

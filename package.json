@@ -15,7 +15,7 @@
     "test": "pnpm build:shared && pnpm -r test",
     "db:migrate": "node db/migrate.mjs",
     "db:test": "node db/run-invariants.mjs",
-    "build:shared": "pnpm --filter @neon/shared --filter @neon/db build",
+    "build:shared": "pnpm --filter @neon/shared --filter @neon/db --filter @neon/storage build",
     "db:codegen": "kysely-codegen --dialect postgres --url \"$DATABASE_URL\" --out-file packages/db/src/schema.ts --camel-case && sed -i \"s/^export type Int8 = ColumnType<string, /export type Int8 = ColumnType<bigint, /\" packages/db/src/schema.ts",
     "seed:taxonomy": "node apps/api/dist/scripts/seed.js taxonomy",
     "seed:demo": "node apps/api/dist/scripts/seed.js demo"

@@ -47,11 +47,15 @@ const CouponCheckBody = z
   .strict();
 const ProductBody = z
   .object({
-    courseId: zUuid,
+    courseId: zUuid.optional(),
+    documentId: zUuid.optional(),
     name: zText(3, 120),
     accessDays: z.number().int().min(1).max(3650).nullable(),
   })
-  .strict();
+  .strict()
+  .refine((b) => !!b.courseId !== !!b.documentId, {
+    message: 'Give exactly one of courseId or documentId',
+  });
 const ProductStatusBody = z.object({ status: z.enum(['active', 'archived', 'draft']) }).strict();
 const PriceBody = z
   .object({
@@ -228,7 +232,17 @@ export class CommerceController {
     @Req() req: Request,
     @Body(new ZodPipe(ProductBody)) body: z.infer<typeof ProductBody>,
   ) {
-    return this.pricing.createCourseProduct(user.id, body, req.ip);
+    return body.documentId
+      ? this.pricing.createDocumentProduct(
+          user.id,
+          { documentId: body.documentId, name: body.name, accessDays: body.accessDays },
+          req.ip,
+        )
+      : this.pricing.createCourseProduct(
+          user.id,
+          { courseId: body.courseId!, name: body.name, accessDays: body.accessDays },
+          req.ip,
+        );
   }
 
   @Roles('finance', 'admin')
@@ -321,6 +335,25 @@ export class CommerceController {
   @Get('admin/orders')
   adminOrders(@Query(new ZodPipe(AdminOrdersQuery)) q: z.infer<typeof AdminOrdersQuery>) {
     return this.orders.adminList(q);
+  }
+
+  @Roles('finance', 'admin')
+  @Get('admin/products/unsold-documents')
+  unsoldDocuments() {
+    return this.pricing.unsoldDocuments();
+  }
+
+  /** ADM-03: orders with discounts and refunds as CSV (UTF-8 with BOM so Excel shows Vietnamese). */
+  @Roles('finance', 'admin')
+  @Get('admin/reports/orders.csv')
+  async ordersCsv(
+    @Query(new ZodPipe(DaysQuery)) q: z.infer<typeof DaysQuery>,
+    @Res() res: Response,
+  ) {
+    const csv = await this.orders.ordersCsv(q.days);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="don-hang-${q.days}-ngay.csv"`);
+    res.send('\uFEFF' + csv);
   }
 
   @Roles('finance', 'admin')

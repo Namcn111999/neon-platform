@@ -5,6 +5,14 @@
 
 import type { ColumnType } from "kysely";
 
+export type ArrayType<T> = ArrayTypeImpl<T> extends (infer U)[]
+  ? U[]
+  : ArrayTypeImpl<T>;
+
+export type ArrayTypeImpl<T> = T extends ColumnType<infer S, infer I, infer U>
+  ? ColumnType<S[], I[], U[]>
+  : T[];
+
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
@@ -199,6 +207,7 @@ export interface DocumentFiles {
 
 export interface Documents {
   accessLevel: Generated<string>;
+  allowDownload: Generated<boolean>;
   createdAt: Generated<Timestamp>;
   description: string | null;
   grade: number | null;
@@ -206,6 +215,7 @@ export interface Documents {
   kind: Generated<string>;
   licenseStatus: Generated<string>;
   productId: string | null;
+  publishedAt: Timestamp | null;
   rejectReason: string | null;
   reviewedBy: string | null;
   slug: string;
@@ -348,10 +358,13 @@ export interface Files {
   originalName: string;
   ownerId: string | null;
   purpose: string;
+  scanDetail: string | null;
+  scannedAt: Timestamp | null;
   scanStatus: Generated<string>;
   sha256: Buffer | null;
   sizeBytes: Int8;
   storageKey: string;
+  uploadedAt: Timestamp | null;
 }
 
 export interface GradingRecords {
@@ -527,10 +540,12 @@ export interface LiveSessionScores {
 export interface MediaAssets {
   createdAt: Generated<Timestamp>;
   durationSeconds: number | null;
+  failureReason: string | null;
   id: Generated<string>;
   provider: string;
   providerAssetId: string;
   status: Generated<string>;
+  title: string | null;
   uploadedBy: string | null;
 }
 
@@ -604,11 +619,16 @@ export interface PaymentEvents {
 
 export interface Payments {
   amount: Int8;
+  checkedAt: Timestamp | null;
+  checkoutUrl: string | null;
   createdAt: Generated<Timestamp>;
+  failedReason: string | null;
   id: Generated<string>;
   orderId: string;
   provider: string;
+  providerRef: string | null;
   providerTxnId: string | null;
+  raw: Json | null;
   status: Generated<string>;
   succeededAt: Timestamp | null;
 }
@@ -813,6 +833,8 @@ export interface Users {
   id: Generated<string>;
   isDemo: Generated<boolean>;
   locale: Generated<string>;
+  mfaEnabledAt: Timestamp | null;
+  mfaRecoveryHashes: Generated<ArrayType<Buffer>>;
   mfaSecret: string | null;
   passwordHash: string | null;
   status: Generated<string>;

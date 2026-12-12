@@ -19,7 +19,6 @@ export const routes = {
 
 /** Sections planned for later releases (R2-R4) or waiting for legal text (C9, C11). */
 export const upcomingSections = [
-  'thu-vien',
   'de-thi',
   'cong-dong',
   'kien-thuc',

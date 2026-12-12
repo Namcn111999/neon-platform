@@ -6,6 +6,7 @@ import { Logo } from '@/components/Logo';
 import { apiGet, getMe } from '@/lib/api';
 import { dateTime, ORDER_STATUS, vnd } from '@/lib/format';
 import { CopyButton, PaymentWatcher } from './PaymentWatcher';
+import { GatewayChooser } from './GatewayChooser';
 
 export const metadata: Metadata = { title: 'Thanh toán đơn hàng', robots: { index: false } };
 
@@ -25,7 +26,16 @@ interface Order {
   items: { name: string; unitPrice: number; beneficiaryName: string; forSelf: boolean }[];
 }
 
-export default async function OrderPage({ params }: { params: Promise<{ code: string }> }) {
+const GATEWAY_LABEL: Record<string, string> = { vnpay: 'VNPay', momo: 'MoMo', payos: 'payOS' };
+
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ code: string }>;
+  searchParams: Promise<{ cong?: string }>;
+}) {
+  const returnedFrom = GATEWAY_LABEL[(await searchParams).cong ?? ''];
   const { code } = await params;
   if (!/^DH-[0-9]{3,10}$/.test(code)) notFound();
   const me = await getMe();
@@ -93,6 +103,18 @@ export default async function OrderPage({ params }: { params: Promise<{ code: st
           </div>
         ) : null}
 
+        {order.status === 'pending' && returnedFrom ? (
+          <div className="callout c-info" style={{ marginBottom: 16 }}>
+            <span className="ic ic-refresh sm" />
+            <div className="sm">
+              Đang chờ {returnedFrom} xác nhận giao dịch. Trang tự cập nhật khi có kết quả; nếu bạn
+              đã hủy thanh toán, có thể chọn phương thức khác bên dưới.
+            </div>
+          </div>
+        ) : null}
+        {order.status === 'pending' && order.received === 0 ? (
+          <GatewayChooser code={order.code} />
+        ) : null}
         {order.qrPayload && order.bank ? (
           <div className="row g24 wrap" style={{ alignItems: 'flex-start' }}>
             <div

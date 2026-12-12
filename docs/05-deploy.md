@@ -5,7 +5,7 @@ Hướng dẫn này đưa Neon lên một VPS Linux bằng Docker Compose, có H
 ## 1. Cần chuẩn bị
 | Mục | Gợi ý |
 |---|---|
-| VPS | Ubuntu 22.04 hoặc 24.04, tối thiểu 2 vCPU, 4 GB RAM, 40 GB SSD; đặt tại Việt Nam hoặc Singapore |
+| VPS | Ubuntu 22.04 hoặc 24.04, tối thiểu 2 vCPU, 4 GB RAM (6 GB nếu chạy ClamAV quét tài liệu, mục 8), 40 GB SSD; đặt tại Việt Nam hoặc Singapore |
 | Tên miền | Một tên miền phụ cho bản thử, ví dụ `thu.hocneon.vn` (C5: tên miền chưa đăng ký) |
 | DNS | Bản ghi `A` của tên miền trỏ về IP của VPS |
 | Cổng | Mở 80 và 443 (Caddy tự xin chứng chỉ HTTPS); SSH chỉ cho IP của bạn |
@@ -60,7 +60,46 @@ Khi dùng SePay:
 3. Điền `SEPAY_WEBHOOK_SECRET` (HMAC) hoặc `SEPAY_API_KEY` vào `deploy/.env`, chạy lại lệnh `up -d`.
 4. Chuyển thử một khoản nhỏ đúng nội dung một đơn. Đơn phải tự chuyển sang "Đã thanh toán" trong vài giây; xem **Giao dịch ngân hàng** để kiểm tra.
 
-## 6. Trước khi chạy thật
+## 6. Cổng thanh toán VNPay, MoMo, payOS (C6)
+Ba bộ chuyển đổi đã viết sẵn, đối chiếu tài liệu chính thức ngày 2026-12-12. Cổng nào đủ khóa trong `deploy/.env` thì hiện ở trang đơn hàng, thiếu một khóa thì API không khởi động (để không chạy nửa vời). Để trống tất cả thì chỉ có chuyển khoản QR.
+
+| Cổng | Biến môi trường | Địa chỉ khai báo ở cổng |
+|---|---|---|
+| VNPay 2.1.0 | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`; `VNPAY_PAY_URL`, `VNPAY_API_URL` để trống = sandbox | IPN URL: `https://DOMAIN/v1/webhooks/vnpay` |
+| MoMo v3 | `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`; `MOMO_ENDPOINT` để trống = máy thử | IPN: `https://DOMAIN/v1/webhooks/momo` |
+| payOS | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` | Webhook: `https://DOMAIN/v1/webhooks/payos` |
+
+- Khi lên thật, dùng **đúng URL production mà cổng gửi kèm khóa thật** (tài liệu công khai của VNPay và MoMo chỉ ghi địa chỉ sandbox). Với VNPay điền cả `VNPAY_PAY_URL` và `VNPAY_API_URL` (API tra cứu/hoàn tiền).
+- Giá luôn lấy từ đơn ở máy chủ; IPN sai chữ ký bị từ chối, sai số tiền không ghi nhận và báo kế toán, gửi lặp không cấp quyền hai lần.
+- Trang **Quản trị > Thanh toán qua cổng** liệt kê giao dịch; hệ thống tự đối soát giao dịch đang chờ mỗi 10 phút bằng API tra cứu, có nút **Đối soát ngay**.
+- Thử: đặt một đơn nhỏ, chọn cổng, trả bằng thẻ/tài khoản thử của cổng; đơn phải tự sang "Đã thanh toán".
+
+## 7. Video Bunny Stream (C7)
+1. Tạo **Video Library** ở Bunny. Lấy `Library ID` và `API Key` (mục API của thư viện) → `BUNNY_LIBRARY_ID`, `BUNNY_API_KEY`.
+2. `BUNNY_WEBHOOK_SECRET` = **Read-Only API Key** của thư viện (Bunny dùng khóa này ký webhook). Khai báo webhook: `https://DOMAIN/v1/webhooks/bunny`.
+3. Ở Pull Zone của thư viện: bật **Token Authentication**, chép khóa vào `BUNNY_CDN_TOKEN_KEY`; `BUNNY_CDN_HOST` là tên máy chủ CDN (dạng `vz-xxxx.b-cdn.net`). Nên bật chặn tải trực tiếp và giới hạn tên miền về `DOMAIN`.
+4. Chạy lại `up -d`. Trang soạn khóa hiện nút **Tải video mới** (tải thẳng lên Bunny, tiếp tục được khi rớt mạng). Video dùng được khi Bunny mã hóa xong.
+5. **Cần thử với tài khoản thật**: mở một bài video bằng tài khoản học sinh. Nếu trình phát báo lỗi 403 từ CDN, định dạng token chưa khớp cấu hình Pull Zone; gửi lại cho đội phát triển kèm cấu hình token đang bật.
+- Tên miền CDN riêng (không phải `*.b-cdn.net`) thì thêm vào `CSP_EXTRA_ORIGINS` rồi build lại web.
+
+## 8. Tài liệu PDF và quét virus
+- Mặc định tệp lưu ở volume `storage` của Docker (nhớ đưa vào sao lưu, mục 12). Muốn dùng S3 (AWS, Cloudflare R2, MinIO): điền nhóm `S3_*`, thêm địa chỉ endpoint vào `CSP_EXTRA_ORIGINS`, và ở bucket cho phép CORS `PUT`, `GET` từ `https://DOMAIN` (header `Content-Type`). Chủ dự án chọn ở C29.
+- Dịch vụ `clamav` chạy cùng Compose; lần đầu khởi động mất vài phút để tải cơ sở dữ liệu virus (worker chờ đến khi clamav sẵn sàng). Cần khoảng 1,5 GB RAM trống.
+- Luồng: giáo viên tải PDF ở **Tài liệu** → worker kiểm loại tệp và quét → giáo viên khai bản quyền, **Gửi duyệt** → biên tập viên xem kết quả quét, tệp trùng ở **Duyệt tài liệu** → xuất bản lên **Thư viện**. Muốn bán riêng: **Bảng giá > Bán riêng tài liệu**.
+- Kiểm tra máy quét: tải lên tệp thử EICAR đổi đuôi `.pdf`; phải bị từ chối.
+
+## 9. Đăng nhập Google
+Ở Google Cloud Console > APIs & Services > Credentials: tạo **OAuth client ID** loại Web application, thêm **Authorized redirect URI** `https://DOMAIN/v1/auth/google/callback`, điền `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Nút "Tiếp tục với Google" tự hiện ở trang đăng nhập.
+
+## 10. Xác thực hai lớp cho nhân sự
+Ở production, tài khoản quản trị, tài chính, điều hành, biên tập **phải bật 2FA** trước khi dùng trang quản trị (`REQUIRE_STAFF_MFA=true`). Mỗi người vào **Tài khoản > Bảo mật**, quét mã QR bằng ứng dụng xác thực, **lưu 10 mã khôi phục** ở nơi an toàn. Mất điện thoại thì dùng mã khôi phục; mất cả hai thì quản trị khác tắt giúp bằng lệnh:
+```bash
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env exec -T postgres \
+  psql -U neon -d neon -c "UPDATE users SET mfa_enabled_at = NULL, mfa_secret = NULL, mfa_recovery_hashes = '{}' WHERE email = '...'"
+```
+Không đổi `MFA_ENC_KEY` (hoặc `AUTH_SECRET` khi để trống `MFA_ENC_KEY`) sau khi đã có người bật 2FA, vì mã cũ sẽ không đọc được.
+
+## 11. Trước khi chạy thật
 1. Chốt các mục chờ chốt liên quan: C1, C6, C9, C11, C19, C23, C24 (xem `DECISIONS.md`).
 2. Xóa dữ liệu mẫu (tài khoản `*@neon.test`, khóa "khóa mẫu", tài khoản nhận tiền mẫu, mã `NEONTHU10`, video mẫu):
    ```bash
@@ -73,18 +112,22 @@ Khi dùng SePay:
    docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env exec -T postgres \
      psql -U neon -d neon -c "INSERT INTO user_roles (user_id, role) SELECT id, 'admin' FROM users WHERE email = 'email-cua-ban@...'"
    ```
-5. Bật sao lưu (mục 7) và **thử khôi phục một lần** trước ngày mở bán (NFR, roadmap giai đoạn 7).
+5. Bật sao lưu (mục 12) và **thử khôi phục một lần** trước ngày mở bán (NFR, roadmap giai đoạn 7).
 
-## 7. Sao lưu
+## 12. Sao lưu
 Sao lưu CSDL hằng ngày lúc 2 giờ sáng, giữ 14 bản:
 ```bash
 crontab -e
 # thêm dòng:
 0 2 * * * cd /home/neon/neon-platform && docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env exec -T postgres pg_dump -U neon -Fc neon > deploy/backups/neon-$(date +\%F).dump && ls -1t deploy/backups/*.dump | tail -n +15 | xargs -r rm
 ```
+Nếu tài liệu lưu trên volume (không dùng S3), sao lưu thêm thư mục tệp, ví dụ lúc 2 giờ 30:
+```bash
+30 2 * * * docker run --rm -v neon_storage:/data:ro -v /home/neon/neon-platform/deploy/backups:/b alpine tar czf /b/storage-$(date +\%F).tgz -C /data . && ls -1t /home/neon/neon-platform/deploy/backups/storage-*.tgz | tail -n +8 | xargs -r rm
+```
 Khôi phục thử vào một CSDL tạm: `pg_restore -U neon -d neon_restore_test deploy/backups/<file>.dump`. Nên chép bản sao lưu ra ngoài VPS (kho đối tượng, máy khác).
 
-## 8. Giới hạn đã biết của bản này
-- Video thật cần dịch vụ video (C7). Hiện chỉ có nhà cung cấp `demo` phục vụ tệp MP4 mẫu qua URL ký có hạn.
-- Chưa có 2FA cho nhân sự (BR-SEC-09). Bản thật cần làm trước khi giao quyền quản trị, tài chính cho nhiều người.
+## 13. Giới hạn đã biết của bản này
+- Cổng thanh toán, Bunny Stream, Google mới thử bằng chữ ký mô phỏng theo tài liệu chính thức và SDK; cần chạy thử với tài khoản sandbox/thật của chủ dự án trước khi mở bán (đặc biệt token CDN của Bunny, mục 7).
+- Phụ đề video lấy từ Bunny (tải phụ đề ở trang quản lý video của Bunny); chưa có màn tải phụ đề trong Neon.
 - Một máy chủ, chưa có dự phòng; phù hợp giai đoạn A trong `01-architecture.md` mục 12.

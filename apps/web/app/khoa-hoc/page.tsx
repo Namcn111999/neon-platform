@@ -26,23 +26,48 @@ export default async function CoursesPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
-  const level = sp.level && /^[a-z0-9-]{1,40}$/.test(sp.level) ? sp.level : '';
+  const slugOk = (v?: string) => (v && /^[a-z0-9-]{1,60}$/.test(v) ? v : '');
+  const level = slugOk(sp.level);
+  // SRC-02: extra filters (grade, topic, exam type, price band, teacher).
+  const filters = {
+    grade: slugOk(sp.grade),
+    topic: slugOk(sp.topic),
+    examType: slugOk(sp.examType),
+    price: ['free', 'under500', '500to1000', 'over1000'].includes(sp.price ?? '') ? sp.price! : '',
+    teacher: /^[0-9a-f-]{36}$/.test(sp.teacher ?? '') ? sp.teacher! : '',
+  };
   const q = (sp.q ?? '').slice(0, 80);
   const page = Math.max(0, Math.min(50, Number(sp.page ?? 0) || 0));
   const params = new URLSearchParams({ limit: '12', offset: String(page * 12) });
   if (level) params.set('level', level);
   if (q) params.set('q', q);
+  for (const [k, v] of Object.entries(filters)) if (v) params.set(k, v);
+  const filtered = Object.values(filters).some(Boolean);
   const m = t();
-  const [me, data] = await Promise.all([
+  const [me, data, taxonomy, teachers] = await Promise.all([
     getMe(),
     apiGet<{ items: CourseSummary[]; hasMore: boolean }>(
       `/courses?${params}`, // Search results are never cached; plain listings are cached for a minute.
-      q ? { anonymous: true } : { anonymous: true, revalidate: 60 },
+      q || filtered ? { anonymous: true } : { anonymous: true, revalidate: 60 },
     ),
+    apiGet<{ kind: string; slug: string; name: string }[]>('/taxonomy', {
+      anonymous: true,
+      revalidate: 300,
+    }),
+    apiGet<{ id: string; displayName: string }[]>('/teachers', {
+      anonymous: true,
+      revalidate: 300,
+    }),
   ]);
+  const nodes = (kind: string) => (taxonomy ?? []).filter((n) => n.kind === kind);
   const items = data?.items ?? [];
   const link = (patch: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(level ? { level } : {}), ...(q ? { q } : {}), ...patch });
+    const p = new URLSearchParams({
+      ...filters,
+      ...(level ? { level } : {}),
+      ...(q ? { q } : {}),
+      ...patch,
+    });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
     const s = p.toString();
     return s ? `${routes.courses}?${s}` : routes.courses;
@@ -84,6 +109,63 @@ export default async function CoursesPage({
               </Link>
             ))}
           </nav>
+          <form className="row wrap g8" action={routes.courses} aria-label="Bộ lọc khóa học">
+            {level ? <input type="hidden" name="level" value={level} /> : null}
+            {q ? <input type="hidden" name="q" value={q} /> : null}
+            <FilterSelect
+              name="grade"
+              label="Lớp"
+              value={filters.grade}
+              options={nodes('grade').map((n) => [n.slug, n.name])}
+            />
+            <FilterSelect
+              name="topic"
+              label="Chủ đề"
+              value={filters.topic}
+              options={nodes('topic').map((n) => [n.slug, n.name])}
+            />
+            <FilterSelect
+              name="examType"
+              label="Kỳ thi"
+              value={filters.examType}
+              options={nodes('exam_type').map((n) => [n.slug, n.name])}
+            />
+            <FilterSelect
+              name="price"
+              label="Giá"
+              value={filters.price}
+              options={[
+                ['free', 'Miễn phí'],
+                ['under500', 'Dưới 500.000 đ'],
+                ['500to1000', '500.000 đ - 1.000.000 đ'],
+                ['over1000', 'Trên 1.000.000 đ'],
+              ]}
+            />
+            <FilterSelect
+              name="teacher"
+              label="Giáo viên"
+              value={filters.teacher}
+              options={(teachers ?? []).map((t) => [t.id, t.displayName])}
+            />
+            <button className="btn ghost sm" type="submit">
+              Lọc
+            </button>
+            {filtered ? (
+              <Link
+                className="btn plain sm"
+                href={link({
+                  grade: '',
+                  topic: '',
+                  examType: '',
+                  price: '',
+                  teacher: '',
+                  page: '',
+                })}
+              >
+                Bỏ lọc
+              </Link>
+            ) : null}
+          </form>
           {items.length > 0 ? (
             <div className="grid g-auto-l">
               {items.map((c) => (
@@ -95,9 +177,13 @@ export default async function CoursesPage({
               <div className="ico">
                 <span className="ic ic-search lg" />
               </div>
-              <h3>{q || level ? 'Không có khóa phù hợp' : 'Chưa có khóa học nào được xuất bản'}</h3>
+              <h3>
+                {q || level || filtered
+                  ? 'Không có khóa phù hợp'
+                  : 'Chưa có khóa học nào được xuất bản'}
+              </h3>
               <p className="muted sm">
-                {q || level
+                {q || level || filtered
                   ? 'Thử bỏ bớt bộ lọc hoặc đổi từ khóa.'
                   : 'Khóa học sẽ hiện ở đây khi giáo viên xuất bản.'}
               </p>
@@ -119,5 +205,35 @@ export default async function CoursesPage({
       </main>
       <SiteFooter m={m.footer} nav={m.nav} />
     </>
+  );
+}
+
+function FilterSelect({
+  name,
+  label,
+  value,
+  options,
+}: {
+  name: string;
+  label: string;
+  value: string;
+  options: (readonly [string, string])[];
+}) {
+  if (options.length === 0) return null;
+  return (
+    <select
+      className="input"
+      name={name}
+      defaultValue={value}
+      aria-label={label}
+      style={{ width: 'auto', height: 36 }}
+    >
+      <option value="">{label}: tất cả</option>
+      {options.map(([v, n]) => (
+        <option key={v} value={v}>
+          {n}
+        </option>
+      ))}
+    </select>
   );
 }

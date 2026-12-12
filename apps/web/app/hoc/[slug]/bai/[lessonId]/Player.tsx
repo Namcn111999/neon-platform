@@ -36,6 +36,17 @@ export function VideoPlayer({
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | null>(null);
+  const [kind, setKind] = useState<'mp4' | 'hls'>('mp4');
+  const [rate, setRate] = useState(1);
+  const [levels, setLevels] = useState<{ index: number; height: number }[]>([]);
+  const [level, setLevel] = useState(-1);
+  const [subs, setSubs] = useState<{ index: number; name: string }[]>([]);
+  const [sub, setSub] = useState(-1);
+  const hlsRef = useRef<{
+    currentLevel: number;
+    subtitleTrack: number;
+    destroy: () => void;
+  } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [completed, setCompleted] = useState(false);
@@ -45,10 +56,14 @@ export function VideoPlayer({
 
   useEffect(() => {
     id.current = playerId();
-    api<{ url: string; otherDeviceStopped: boolean }>(`/learn/lessons/${lessonId}/playback`, {
-      body: { playerId: id.current },
-    })
+    api<{ url: string; kind?: 'mp4' | 'hls'; otherDeviceStopped: boolean }>(
+      `/learn/lessons/${lessonId}/playback`,
+      {
+        body: { playerId: id.current },
+      },
+    )
       .then((r) => {
+        setKind(r.kind ?? 'mp4');
         setSrc(r.url);
         if (r.otherDeviceStopped)
           setNotice(
@@ -134,13 +149,60 @@ export function VideoPlayer({
     };
   }, [lessonId, trackProgress, src]);
 
+  // LRN-01: adaptive HLS. Safari plays HLS natively; other browsers use hls.js (MSE).
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !src || kind !== 'hls') return;
+    if (v.canPlayType('application/vnd.apple.mpegurl')) {
+      v.src = src;
+      return;
+    }
+    let cancelled = false;
+    void import('hls.js').then(({ default: Hls }) => {
+      if (cancelled || !Hls.isSupported()) {
+        if (!cancelled) setError('Trình duyệt không hỗ trợ phát video này.');
+        return;
+      }
+      const hls = new Hls({ capLevelToPlayerSize: true });
+      hlsRef.current = hls;
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        setLevels(
+          hls.levels.map((l, index) => ({ index, height: l.height })).filter((l) => l.height > 0),
+        );
+      });
+      hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => {
+        setSubs(
+          hls.subtitleTracks.map((t, index) => ({
+            index,
+            name: t.name || t.lang || `Phụ đề ${index + 1}`,
+          })),
+        );
+      });
+      hls.on(Hls.Events.ERROR, (_e, data) => {
+        if (data.fatal) setError('Không phát được video. Hãy tải lại trang.');
+      });
+      hls.loadSource(src);
+      hls.attachMedia(v);
+    });
+    return () => {
+      cancelled = true;
+      hlsRef.current?.destroy();
+      hlsRef.current = null;
+    };
+  }, [src, kind]);
+
+  // LRN-07: playback speed survives source changes.
+  useEffect(() => {
+    if (video.current) video.current.playbackRate = rate;
+  }, [rate, src]);
+
   return (
     <div className="col g12">
       <div className="player" style={{ display: 'block' }}>
         {src ? (
           <video
             ref={video}
-            src={src}
+            src={kind === 'mp4' ? src : undefined}
             controls
             playsInline
             preload="metadata"
@@ -157,6 +219,72 @@ export function VideoPlayer({
           </div>
         )}
       </div>
+      {src ? (
+        <div className="row g12 wrap sm">
+          <label className="row g8">
+            Tốc độ
+            <select
+              className="input"
+              style={{ width: 90, height: 34 }}
+              value={rate}
+              onChange={(e) => setRate(Number(e.target.value))}
+              aria-label="Tốc độ phát"
+            >
+              {[0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => (
+                <option key={r} value={r}>
+                  {String(r).replace('.', ',')}x
+                </option>
+              ))}
+            </select>
+          </label>
+          {levels.length > 1 ? (
+            <label className="row g8">
+              Chất lượng
+              <select
+                className="input"
+                style={{ width: 110, height: 34 }}
+                value={level}
+                aria-label="Chất lượng video"
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  setLevel(n);
+                  if (hlsRef.current) hlsRef.current.currentLevel = n;
+                }}
+              >
+                <option value={-1}>Tự động</option>
+                {levels.map((l) => (
+                  <option key={l.index} value={l.index}>
+                    {l.height}p
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {subs.length > 0 ? (
+            <label className="row g8">
+              Phụ đề
+              <select
+                className="input"
+                style={{ width: 140, height: 34 }}
+                value={sub}
+                aria-label="Phụ đề"
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  setSub(n);
+                  if (hlsRef.current) hlsRef.current.subtitleTrack = n;
+                }}
+              >
+                <option value={-1}>Tắt</option>
+                {subs.map((t) => (
+                  <option key={t.index} value={t.index}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </div>
+      ) : null}
       <Alert>{error}</Alert>
       {notice ? <Alert kind="warn">{notice}</Alert> : null}
       {completed ? <Alert kind="ok">Bạn đã hoàn thành bài này.</Alert> : null}

@@ -2,7 +2,7 @@
 
 Nền tảng chuyên biệt về Hóa học: bán và học khóa video, thư viện tài liệu, ngân hàng câu hỏi và đề thi (HSG, ôn thi), cộng đồng hỏi đáp, thanh toán (VNPay, MoMo, PayOS/VietQR). Vai trò: học sinh, phụ huynh, giáo viên, trợ giảng/điều hành, biên tập, kế toán, quản trị.
 
-> Thương hiệu: **Neon** (đã duyệt). Giai đoạn hiện tại: **Phát triển, R1 bản chạy được** (định danh, khóa học, mua bằng QR chuyển khoản, học video). Còn thiếu cổng VNPay/MoMo/PayOS, dịch vụ video thật, thư viện tài liệu, 2FA nhân sự (xem `docs/STATUS.md`).
+> Thương hiệu: **Neon** (đã duyệt). Giai đoạn hiện tại: **Phát triển, R1 đủ chức năng** (định danh có 2FA nhân sự và đăng nhập Google, khóa học có bộ lọc, mua bằng QR chuyển khoản hoặc VNPay/MoMo/payOS, học video HLS qua Bunny Stream, thư viện tài liệu PDF có quét virus và duyệt). Các dịch vụ ngoài chỉ chạy khi chủ dự án điền khóa (C6, C7, C23, C29; xem `docs/STATUS.md`, `docs/05-deploy.md`).
 
 ## Công nghệ đã chốt
 Next.js (web, SEO) + NestJS (API, worker) + PostgreSQL + Redis + Meilisearch, video qua Bunny Stream hoặc Cloudflare Stream, kho tệp S3 tương thích, Cloudflare phía trước, đóng gói Docker.

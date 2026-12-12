@@ -15,6 +15,15 @@ import { IdentityController } from './modules/identity/identity.controller';
 import { IdentityService } from './modules/identity/identity.service';
 import { LearningController } from './modules/learning/learning.controller';
 import { LearningService } from './modules/learning/learning.service';
+import { createStorage } from '@neon/storage';
+import { DocumentsController } from './modules/documents/documents.controller';
+import { DocumentsService, STORAGE } from './modules/documents/documents.service';
+import { GoogleService } from './modules/identity/google.service';
+import { MfaService } from './modules/identity/mfa.service';
+import { MediaController } from './modules/media/media.controller';
+import { MediaService } from './modules/media/media.service';
+import { PaymentsController } from './modules/payments/payments.controller';
+import { PaymentsService } from './modules/payments/payments.service';
 import { DefaultDenyGuard } from './platform/auth/default-deny.guard';
 import { APP_CONFIG, AppConfig } from './platform/config';
 import { DatabaseModule } from './platform/database/database.module';
@@ -62,6 +71,9 @@ export class AppModule {
         CommerceController,
         LearningController,
         AdminController,
+        PaymentsController,
+        MediaController,
+        DocumentsController,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
@@ -78,6 +90,19 @@ export class AppModule {
         OrdersService,
         BankService,
         LearningService,
+        MfaService,
+        GoogleService,
+        PaymentsService,
+        MediaService,
+        DocumentsService,
+        {
+          provide: STORAGE,
+          useValue: createStorage({
+            s3: config.s3,
+            localDir: config.storageDir,
+            secret: config.authSecret,
+          }),
+        },
       ],
       exports: [APP_CONFIG],
     };

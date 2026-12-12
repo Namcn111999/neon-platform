@@ -14,3 +14,9 @@ deploy/.env
 deploy/backups/*
 !deploy/backups/.gitkeep
 !deploy/.env.production.example
+
+# Local runtime data
+dump.rdb
+/storage/
+/apps/api/storage/
+/apps/worker/storage/

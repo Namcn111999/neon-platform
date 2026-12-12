@@ -13,6 +13,8 @@ export interface DraftLesson {
   isFreePreview: boolean;
   requireComplete: boolean;
   mediaAssetId?: string | null;
+  /** LRN-04: published library documents attached to the lesson. */
+  documentIds?: string[];
   bodyMd?: string | null;
 }
 export interface DraftInput {
@@ -46,6 +48,9 @@ export class CatalogService {
     level?: string;
     grade?: string;
     examType?: string;
+    topic?: string;
+    price?: 'free' | 'under500' | '500to1000' | 'over1000';
+    teacher?: string;
     q?: string;
     limit: number;
     offset: number;
@@ -88,7 +93,26 @@ export class CatalogService {
         ),
       ])
       .where('c.status', '=', 'published');
-    for (const slug of [filter.level, filter.grade, filter.examType].filter(Boolean) as string[]) {
+    // SRC-02: price bands (integer VND) and teacher.
+    if (filter.price === 'free') query = query.where('sp.price', '=', 0n);
+    if (filter.price === 'under500')
+      query = query.where('sp.price', '>', 0n).where('sp.price', '<', 500_000n);
+    if (filter.price === '500to1000')
+      query = query.where('sp.price', '>=', 500_000n).where('sp.price', '<=', 1_000_000n);
+    if (filter.price === 'over1000') query = query.where('sp.price', '>', 1_000_000n);
+    if (filter.teacher) {
+      query = query.where(({ exists, selectFrom }) =>
+        exists(
+          selectFrom('courseAuthors as ca')
+            .select('ca.courseId')
+            .whereRef('ca.courseId', '=', 'c.id')
+            .where('ca.userId', '=', filter.teacher!),
+        ),
+      );
+    }
+    for (const slug of [filter.level, filter.grade, filter.examType, filter.topic].filter(
+      Boolean,
+    ) as string[]) {
       query = query.where(({ exists, selectFrom }) =>
         exists(
           selectFrom('courseTaxonomy as ct')
@@ -114,6 +138,19 @@ export class CatalogService {
       .offset(filter.offset)
       .execute();
     return { items: rows.slice(0, filter.limit), hasMore: rows.length > filter.limit };
+  }
+
+  /** Teachers with at least one published course (SRC-02 filter options). */
+  teachers() {
+    return this.db
+      .selectFrom('courseAuthors as ca')
+      .innerJoin('courses as c', 'c.id', 'ca.courseId')
+      .innerJoin('users as u', 'u.id', 'ca.userId')
+      .select(['u.id', 'u.displayName'])
+      .distinct()
+      .where('c.status', '=', 'published')
+      .orderBy('u.displayName')
+      .execute();
   }
 
   async publishedBySlug(slug: string) {
@@ -361,6 +398,11 @@ export class CatalogService {
         'l.requireComplete',
         'l.mediaAssetId',
         'l.bodyMd',
+        sql<
+          string[]
+        >`coalesce((select array_agg(lf.document_id order by lf.position) from lesson_files lf where lf.lesson_id = l.id), '{}')`.as(
+          'documentIds',
+        ),
       ])
       .where('s.courseVersionId', '=', version.id)
       .orderBy('l.position')
@@ -450,6 +492,19 @@ export class CatalogService {
           .execute();
         if (found.length !== new Set(mediaIds).size) throw rule('MEDIA_INVALID', 'Unknown video');
       }
+      const docIds = [
+        ...new Set(input.sections.flatMap((s) => s.lessons.flatMap((l) => l.documentIds ?? []))),
+      ];
+      if (docIds.length > 0) {
+        const found = await tx
+          .selectFrom('documents')
+          .select('id')
+          .where('id', 'in', docIds)
+          .where('status', '=', 'published')
+          .execute();
+        if (found.length !== docIds.length)
+          throw rule('DOCUMENT_INVALID', 'Only published documents can be attached');
+      }
       await tx.deleteFrom('sections').where('courseVersionId', '=', version.id).execute();
       for (const [si, section] of input.sections.entries()) {
         const s = await tx
@@ -458,7 +513,7 @@ export class CatalogService {
           .returning('id')
           .executeTakeFirstOrThrow();
         if (section.lessons.length === 0) continue;
-        await tx
+        const inserted = await tx
           .insertInto('lessons')
           .values(
             section.lessons.map((l, li) => ({
@@ -473,7 +528,16 @@ export class CatalogService {
               bodyMd: l.bodyMd ?? null,
             })),
           )
+          .returning(['id', 'position'])
           .execute();
+        const links = inserted.flatMap((row) =>
+          [...new Set(section.lessons[row.position]?.documentIds ?? [])].map((documentId, i) => ({
+            lessonId: row.id,
+            documentId,
+            position: i,
+          })),
+        );
+        if (links.length > 0) await tx.insertInto('lessonFiles').values(links).execute();
       }
       await tx
         .updateTable('courses')
@@ -687,7 +751,15 @@ export class CatalogService {
   mediaLibrary(user: CurrentUser) {
     let q = this.db
       .selectFrom('mediaAssets')
-      .select(['id', 'provider', 'status', 'durationSeconds', 'providerAssetId', 'createdAt']);
+      .select([
+        'id',
+        'provider',
+        'status',
+        'durationSeconds',
+        'providerAssetId',
+        'title',
+        'createdAt',
+      ]);
     if (!this.isStaffEditor(user))
       q = q.where((eb) => eb.or([eb('uploadedBy', '=', user.id), eb('uploadedBy', 'is', null)]));
     return q.orderBy('createdAt', 'desc').limit(200).execute();

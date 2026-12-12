@@ -13,6 +13,17 @@ x-app-env: &app-env
   WEB_ORIGINS: https://${DOMAIN}
   AUTH_SECRET: ${AUTH_SECRET}
   LOG_LEVEL: info
+  # BR-SEC-09: staff (admin, finance, moderator, editor) must use 2FA. Defaults to true in production.
+  REQUIRE_STAFF_MFA: ${REQUIRE_STAFF_MFA:-true}
+  MFA_ENC_KEY: ${MFA_ENC_KEY:-}
+  # Documents: S3-compatible storage when S3_BUCKET is set, otherwise the shared "storage" volume.
+  STORAGE_DIR: /data/storage
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_REGION: ${S3_REGION:-}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
 
 services:
   postgres:
@@ -75,6 +86,29 @@ services:
       BANK_SIMULATOR: ${BANK_SIMULATOR:-false}
       SEPAY_WEBHOOK_SECRET: ${SEPAY_WEBHOOK_SECRET:-}
       SEPAY_API_KEY: ${SEPAY_API_KEY:-}
+      # Payment gateways (PAY-03/04). Each group is all-or-nothing; empty = gateway hidden.
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_PAY_URL: ${VNPAY_PAY_URL:-}
+      VNPAY_API_URL: ${VNPAY_API_URL:-}
+      MOMO_PARTNER_CODE: ${MOMO_PARTNER_CODE:-}
+      MOMO_ACCESS_KEY: ${MOMO_ACCESS_KEY:-}
+      MOMO_SECRET_KEY: ${MOMO_SECRET_KEY:-}
+      MOMO_ENDPOINT: ${MOMO_ENDPOINT:-}
+      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+      PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+      PAYOS_ENDPOINT: ${PAYOS_ENDPOINT:-}
+      # Video (LRN-01): Bunny Stream. Empty = only the demo MP4 provider.
+      BUNNY_LIBRARY_ID: ${BUNNY_LIBRARY_ID:-}
+      BUNNY_API_KEY: ${BUNNY_API_KEY:-}
+      BUNNY_WEBHOOK_SECRET: ${BUNNY_WEBHOOK_SECRET:-}
+      BUNNY_CDN_HOST: ${BUNNY_CDN_HOST:-}
+      BUNNY_CDN_TOKEN_KEY: ${BUNNY_CDN_TOKEN_KEY:-}
+      # Google sign-in (ACC-02). Redirect URI: https://DOMAIN/v1/auth/google/callback
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    volumes: [storage:/data/storage]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -92,9 +126,25 @@ services:
       DATABASE_MAINTENANCE_URL: postgres://neon:${POSTGRES_PASSWORD}@postgres:5432/neon
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # Virus scan for uploaded documents (BR-SEC-04). Without it, uploads fail closed outside development.
+      CLAMD_HOST: clamav
+      CLAMD_PORT: '3310'
+    volumes: [storage:/data/storage]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+      clamav: { condition: service_healthy }
+
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes: [clamdb:/var/lib/clamav]
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      timeout: 10s
+      start_period: 300s
+      retries: 10
 
   web:
     build:
@@ -103,6 +153,8 @@ services:
       args:
         NEXT_PUBLIC_APP_ENV: ${APP_ENV}
         NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+        # Extra browser origins for the CSP, e.g. the S3 endpoint or a custom video CDN host.
+        CSP_EXTRA_ORIGINS: ${CSP_EXTRA_ORIGINS:-}
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://api:4000
@@ -122,6 +174,8 @@ services:
     depends_on: [web, api]
 
 volumes:
+  storage:
+  clamdb:
   pgdata:
   redisdata:
   caddydata:

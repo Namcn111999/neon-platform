@@ -6,6 +6,8 @@ import nodemailer from 'nodemailer';
 import pino from 'pino';
 import { renderEmail } from './emails';
 import { QUEUES, QueueName, concurrencyFor } from './queues';
+import { createStorage } from '@neon/storage';
+import { scanFile } from './scan';
 
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
 const { REDIS_URL, DATABASE_URL } = process.env;
@@ -56,7 +58,38 @@ async function userContact(id: string) {
 type Payload = Record<string, string | undefined>;
 
 /** Outbox consumers (ADR-04). Each handler must be idempotent; processed_events guards replays. */
+// DOC-02/03: same storage as the API (S3 when configured, otherwise the shared local directory).
+const s3Configured = !!(
+  process.env.S3_BUCKET &&
+  process.env.S3_ACCESS_KEY_ID &&
+  process.env.S3_SECRET_ACCESS_KEY
+);
+const storage = createStorage({
+  s3: s3Configured
+    ? {
+        endpoint: process.env.S3_ENDPOINT || null,
+        region: process.env.S3_REGION || 'auto',
+        bucket: process.env.S3_BUCKET!,
+        accessKeyId: process.env.S3_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+        forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
+      }
+    : null,
+  localDir: process.env.STORAGE_DIR ?? 'storage',
+  secret: process.env.AUTH_SECRET ?? 'dev-only-secret-change-me-0123456789abcdef',
+});
+const scanConfig = {
+  appEnv: process.env.APP_ENV ?? 'development',
+  clamd: process.env.CLAMD_HOST
+    ? { host: process.env.CLAMD_HOST, port: Number(process.env.CLAMD_PORT ?? 3310) }
+    : null,
+};
+
 const handlers: Record<string, (p: Payload) => Promise<void>> = {
+  async 'file.uploaded'(p) {
+    const result = await scanFile(db, storage, scanConfig, p.fileId!);
+    logger.info({ fileId: p.fileId, result }, 'file scanned');
+  },
   async 'email.verify'(p) {
     const u = await userContact(p.userId!);
     if (u) await sendEmail(u.email, 'email.verify', { name: u.displayName, link: p.link });

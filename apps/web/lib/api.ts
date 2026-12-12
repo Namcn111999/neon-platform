@@ -56,6 +56,9 @@ export interface Me {
   needsGuardianConsent: boolean;
   canPurchase: boolean;
   locale: 'vi' | 'en';
+  mfaEnabled: boolean;
+  mfaRequired: boolean;
+  hasPassword: boolean;
 }
 
 export function getMe(): Promise<Me | null> {

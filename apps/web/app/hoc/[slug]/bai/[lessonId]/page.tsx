@@ -7,6 +7,7 @@ import { apiGet, getMe } from '@/lib/api';
 import { initials } from '@/lib/format';
 import type { LearnerCourse } from '../../page';
 import { DocumentDone, VideoPlayer } from './Player';
+import { Attachments } from './Attachments';
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -32,10 +33,13 @@ export default async function LessonPage({
 }) {
   const { slug, lessonId } = await params;
   if (!/^[a-z0-9-]{1,100}$/.test(slug) || !/^[0-9a-f-]{36}$/.test(lessonId)) notFound();
-  const [me, lesson, course] = await Promise.all([
+  const [me, lesson, course, docs] = await Promise.all([
     getMe(),
     apiGet<Lesson>(`/learn/lessons/${lessonId}`),
     apiGet<LearnerCourse>(`/learn/courses/${slug}`),
+    apiGet<{ id: string; slug: string; title: string; allowDownload: boolean; canView: boolean }[]>(
+      `/learn/lessons/${lessonId}/documents`,
+    ),
   ]);
   // Not allowed (paid lesson without access) looks the same as missing (BR-SEC-08).
   if (!lesson || !course || lesson.course.slug !== slug) notFound();
@@ -121,6 +125,7 @@ export default async function LessonPage({
             </div>
           ) : null}
           {lesson.bodyMd ? <Markdown>{lesson.bodyMd}</Markdown> : null}
+          <Attachments docs={docs ?? []} />
           {lesson.type === 'document' && signedIn && course.access ? (
             <DocumentDone lessonId={lesson.id} done={!!lesson.progress?.completed} />
           ) : null}

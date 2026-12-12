@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { apiGet, getMe } from '@/lib/api';
 import { dateTime, ORDER_STATUS, vnd } from '@/lib/format';
-import { FamilyPanel, PasswordForm, ProfileForm, SessionList } from './forms';
+import { FamilyPanel, MfaPanel, PasswordForm, ProfileForm, SessionList } from './forms';
 
 export const metadata: Metadata = { title: 'Tài khoản', robots: { index: false } };
 
@@ -46,6 +46,16 @@ export default async function AccountPage() {
         <section className="card col g16">
           <h3>Hồ sơ</h3>
           <ProfileForm displayName={me.displayName} grade={me.grade} />
+        </section>
+        <section className="card col g12" id="bao-mat">
+          <h3>Xác thực hai lớp (2FA)</h3>
+          <MfaPanel
+            enabled={me.mfaEnabled}
+            required={
+              me.mfaRequired ||
+              me.roles.some((r) => ['admin', 'finance', 'editor', 'moderator'].includes(r))
+            }
+          />
         </section>
         <section className="card col g16">
           <h3>Đổi mật khẩu</h3>

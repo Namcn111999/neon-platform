@@ -3,6 +3,18 @@ import type { NextConfig } from 'next';
 
 const apiInternal = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
+// Third-party origins the browser talks to directly (read at build time):
+// Bunny Stream TUS uploads + HLS from the pull zone (LRN-01), and the S3 bucket for
+// presigned PDF upload/view (DOC-02, LRN-04). CSP_EXTRA_ORIGINS adds e.g. the S3 endpoint
+// or a custom CDN hostname, space separated.
+const extraOrigins = (process.env.CSP_EXTRA_ORIGINS ?? '')
+  .split(/\s+/)
+  .filter((o) => /^https:\/\/[a-z0-9.*-]+(:\d+)?$/i.test(o));
+const mediaOrigins = ['https://*.b-cdn.net', ...extraOrigins].join(' ');
+const connectOrigins = ['https://video.bunnycdn.com', 'https://*.b-cdn.net', ...extraOrigins].join(
+  ' ',
+);
+
 // Baseline security headers (05-validation-security.md, BR-SEC-13).
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -20,8 +32,10 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data:",
-      "media-src 'self' blob:",
-      "connect-src 'self'",
+      `media-src 'self' blob: ${mediaOrigins}`,
+      `connect-src 'self' ${connectOrigins}`,
+      `frame-src 'self' ${extraOrigins.join(' ')}`.trim(),
+      "worker-src 'self' blob:",
       "frame-ancestors 'none'",
       "base-uri 'none'",
       "form-action 'self'",
@@ -42,7 +56,9 @@ const config: NextConfig = {
     return [{ source: '/v1/:path*', destination: `${apiInternal}/v1/:path*` }];
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // /v1/* is the API (proxied here in development); it sets its own headers, e.g. the
+    // same-origin frame permission for the PDF viewer.
+    return [{ source: '/((?!v1/).*)', headers: securityHeaders }];
   },
 };
 

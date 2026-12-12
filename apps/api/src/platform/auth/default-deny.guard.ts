@@ -19,6 +19,8 @@ export const REFRESH_COOKIE = 'neon_rt';
 export const CSRF_COOKIE = 'neon_csrf';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+/** BR-SEC-09: admin, finance, moderation and editor accounts must use 2FA. */
+export const MFA_ROLES = ['admin', 'finance', 'moderator', 'editor'];
 
 /**
  * Global guard (CLAUDE.md: "mặc định từ chối"):
@@ -47,7 +49,8 @@ export class DefaultDenyGuard implements CanActivate {
       : undefined;
     const token = cookies[ACCESS_COOKIE] ?? bearer;
     const claims = token ? verifyAccessToken(token, this.config.authSecret) : null;
-    if (claims) req.user = { id: claims.sub, sessionId: claims.sid, roles: claims.roles };
+    if (claims)
+      req.user = { id: claims.sub, sessionId: claims.sid, roles: claims.roles, mfa: !!claims.mfa };
 
     if (!SAFE_METHODS.has(req.method) && !skipCsrf && cookies[ACCESS_COOKIE]) {
       const header = req.headers['x-csrf-token'];
@@ -68,6 +71,18 @@ export class DefaultDenyGuard implements CanActivate {
       });
     }
     if (roles && roles.length > 0 && !hasAnyRole(req.user.roles, roles)) throw forbidden();
+    // BR-SEC-09: when the user reaches this route only through a staff role that requires 2FA,
+    // 2FA must be enabled first. (A teacher route also open to editors stays open to teachers.)
+    if (this.config.requireStaffMfa && roles && roles.length > 0 && !req.user.mfa) {
+      const granting = req.user.roles.filter((r) => (roles as string[]).includes(r));
+      if (granting.length > 0 && granting.every((r) => MFA_ROLES.includes(r))) {
+        throw new AppError(
+          403,
+          'MFA_SETUP_REQUIRED',
+          'Enable two-factor authentication to use this feature',
+        );
+      }
+    }
     return true;
   }
 }

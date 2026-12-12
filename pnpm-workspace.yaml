@@ -10,3 +10,5 @@ onlyBuiltDependencies:
   - unrs-resolver
 overrides:
   'next>postcss': '^8.5.23'
+  # vite <= 6.4.3 has a high advisory; vitest 4 needs vite >= 6.
+  'vite': '^6.4.6'

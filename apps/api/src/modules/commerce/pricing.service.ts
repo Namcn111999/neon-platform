@@ -29,8 +29,9 @@ export class PricingService {
         'cp.startsAt as priceSince',
         sql<{ type: string; id: string; title: string | null }[]>`coalesce((
           select json_agg(json_build_object('type', pi.item_type, 'id', pi.item_id,
-            'title', (select v.title from courses c join course_versions v on v.id = coalesce(c.current_version_id,
-                     (select id from course_versions where course_id = c.id order by version_no desc limit 1)) where c.id = pi.item_id)))
+            'title', coalesce((select v.title from courses c join course_versions v on v.id = coalesce(c.current_version_id,
+                     (select id from course_versions where course_id = c.id order by version_no desc limit 1)) where c.id = pi.item_id),
+                     (select d.title from documents d where d.id = pi.item_id))))
           from product_items pi where pi.product_id = p.id), '[]')`.as('items'),
       ])
       .orderBy('p.createdAt', 'desc')
@@ -75,6 +76,64 @@ export class PricingService {
       )
       .orderBy('v.title')
       .execute();
+  }
+
+  /** Published documents not sold separately yet (DOC-01 "trả phí riêng"). */
+  unsoldDocuments() {
+    return this.db
+      .selectFrom('documents')
+      .select(['id', 'title'])
+      .where('status', '=', 'published')
+      .where('productId', 'is', null)
+      .orderBy('title')
+      .limit(500)
+      .execute();
+  }
+
+  /** Sell a document on its own: creates the product and switches the document to 'paid'. */
+  async createDocumentProduct(
+    actorId: string,
+    input: { documentId: string; name: string; accessDays: number | null },
+    ip?: string,
+  ) {
+    return this.db.transaction().execute(async (tx) => {
+      const doc = await tx
+        .selectFrom('documents')
+        .select(['id', 'productId', 'status'])
+        .where('id', '=', input.documentId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!doc) throw notFound('Document');
+      if (doc.productId) throw conflict('PRODUCT_EXISTS', 'This document already has a product');
+      const product = await tx
+        .insertInto('products')
+        .values({
+          type: 'document',
+          name: input.name,
+          accessDays: input.accessDays,
+          status: 'draft',
+        })
+        .returning('id')
+        .executeTakeFirstOrThrow();
+      await tx
+        .insertInto('productItems')
+        .values({ productId: product.id, itemType: 'document', itemId: doc.id })
+        .execute();
+      await tx
+        .updateTable('documents')
+        .set({ accessLevel: 'paid', productId: product.id })
+        .where('id', '=', doc.id)
+        .execute();
+      await audit(tx, {
+        actorId,
+        actorIp: ip,
+        action: 'product.create',
+        objectType: 'product',
+        objectId: product.id,
+        after: input,
+      });
+      return { id: product.id };
+    });
   }
 
   async createCourseProduct(

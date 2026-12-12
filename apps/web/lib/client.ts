@@ -38,7 +38,11 @@ export async function api<T = unknown>(
     credentials: 'same-origin',
   });
   if (res.status === 401 && !retried && !path.startsWith('/auth/')) {
-    const r = await fetch('/v1/auth/refresh', { method: 'POST', credentials: 'same-origin' });
+    const r = await fetch('/v1/auth/refresh', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'x-csrf-token': csrf() },
+    });
     if (r.ok) return api<T>(path, init, true);
   }
   if (res.status === 204) return undefined as T;

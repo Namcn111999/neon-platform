@@ -18,6 +18,7 @@ export interface CurrentUser {
   id: string;
   sessionId: string;
   roles: string[];
+  mfa: boolean;
 }
 
 /** The signed-in user, or undefined on public routes for guests. */

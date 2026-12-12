@@ -26,9 +26,10 @@ const STATUS: Record<string, [string, string]> = {
 
 export default async function PricingPage() {
   const me = await requireRoles('/quan-tri/gia', ['admin', 'finance']);
-  const [products, unsold] = await Promise.all([
+  const [products, unsold, unsoldDocs] = await Promise.all([
     apiGet<Product[]>('/admin/products'),
     apiGet<{ id: string; title: string }[]>('/admin/products/unsold-courses'),
+    apiGet<{ id: string; title: string }[]>('/admin/products/unsold-documents'),
   ]);
   return (
     <AppShell me={me} active="/quan-tri/gia">
@@ -60,6 +61,35 @@ export default async function PricingPage() {
                 label: 'Tên sản phẩm (in trên đơn và nội dung chuyển khoản)',
                 required: true,
               },
+              {
+                name: 'accessDays',
+                label: 'Số ngày truy cập (để trống = trọn đời)',
+                type: 'number',
+              },
+            ]}
+            fixed={{ accessDays: null }}
+          />
+        </div>
+      ) : null}
+      {unsoldDocs && unsoldDocs.length > 0 ? (
+        <div className="card col g12" style={{ marginBottom: 20 }}>
+          <h3>Bán riêng tài liệu đã xuất bản</h3>
+          <p className="sm muted">
+            Tài liệu chuyển sang chế độ bán riêng: chỉ người mua (hoặc nhân sự) xem được. Sản phẩm
+            tạo ở trạng thái chưa bán; đặt giá rồi mới mở bán.
+          </p>
+          <ActionButton
+            label="Tạo sản phẩm cho tài liệu"
+            path="/admin/products"
+            fields={[
+              {
+                name: 'documentId',
+                label: 'Tài liệu',
+                type: 'select',
+                required: true,
+                options: unsoldDocs.map((d) => [d.id, d.title]),
+              },
+              { name: 'name', label: 'Tên sản phẩm', required: true },
               {
                 name: 'accessDays',
                 label: 'Số ngày truy cập (để trống = trọn đời)',

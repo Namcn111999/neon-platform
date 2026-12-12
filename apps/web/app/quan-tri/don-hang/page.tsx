@@ -50,6 +50,18 @@ export default async function OrdersPage({
             (BR-PAY-12); hoàn toàn phần sẽ thu hồi quyền học.
           </p>
         </div>
+        <div className="row g8">
+          {[30, 90, 365].map((d) => (
+            <a
+              key={d}
+              className="btn ghost sm"
+              href={`/v1/admin/reports/orders.csv?days=${d}`}
+              download
+            >
+              Xuất CSV {d} ngày
+            </a>
+          ))}
+        </div>
       </div>
       {revenue ? (
         <div

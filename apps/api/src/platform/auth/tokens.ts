@@ -5,6 +5,8 @@ export interface AccessClaims {
   sub: string;
   sid: string;
   roles: string[];
+  /** 2FA enabled on the account (BR-SEC-09). */
+  mfa?: boolean;
   exp: number; // unix seconds
 }
 

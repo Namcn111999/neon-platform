@@ -14,6 +14,7 @@ import { APP_CONFIG, AppConfig } from '../../platform/config';
 import { DB, REDIS } from '../../platform/database/database.module';
 import { notFound, rule } from '../../platform/http/errors';
 import { CatalogService } from '../catalog/catalog.service';
+import { MediaService } from '../media/media.service';
 import { EntitlementService } from '../commerce/entitlement.service';
 
 const PLAYBACK_URL_TTL = 2 * 3600; // BR-ACC-06: short lived, renewed on next play
@@ -28,6 +29,7 @@ export class LearningService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly entitlements: EntitlementService,
     private readonly catalog: CatalogService,
+    private readonly media: MediaService,
   ) {}
 
   /** Staff who may see any course content (matrix: teacher of the course, editor, admin). */
@@ -292,11 +294,21 @@ export class LearningService {
       await this.redis.expire(key, 3600);
     }
     const exp = Math.floor(Date.now() / 1000) + PLAYBACK_URL_TTL;
-    if (l.provider !== 'demo')
+    let url: string;
+    let kind: 'mp4' | 'hls';
+    if (l.provider === 'bunny' && this.media.bunny) {
+      // Directory token on the CDN: covers the playlist and every segment, expires with the URL.
+      url = this.media.bunny.playbackUrl(l.providerAssetId!, exp);
+      kind = 'hls';
+    } else if (l.provider === 'demo') {
+      url = signMediaUrl(`/v1/media/demo/${l.mediaId}`, viewer, exp, this.config.authSecret);
+      kind = 'mp4';
+    } else {
       throw rule('VIDEO_PROVIDER_NOT_CONFIGURED', 'Video provider is not configured yet (C7)');
-    const url = signMediaUrl(`/v1/media/demo/${l.mediaId}`, viewer, exp, this.config.authSecret);
+    }
     return {
       url,
+      kind,
       expiresAt: new Date(exp * 1000),
       durationSeconds: l.durationSeconds,
       otherDeviceStopped: evicted,

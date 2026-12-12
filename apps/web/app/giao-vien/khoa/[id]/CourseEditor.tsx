@@ -21,6 +21,12 @@ export interface MediaItem {
   providerAssetId: string;
   status: string;
   durationSeconds: number | null;
+  title?: string | null;
+}
+export interface AttachableDoc {
+  id: string;
+  title: string;
+  accessLevel: string;
 }
 interface LessonDraft {
   lessonKey?: string;
@@ -30,6 +36,7 @@ interface LessonDraft {
   requireComplete: boolean;
   mediaAssetId: string | null;
   bodyMd: string | null;
+  documentIds: string[];
 }
 export interface Authoring {
   course: { id: string; slug: string; status: string };
@@ -68,14 +75,19 @@ function move<T>(list: T[], i: number, d: number): T[] {
 export function CourseEditor({
   initial,
   taxonomy,
-  media,
+  media: initialMedia,
+  documents,
+  canUpload,
   canReview,
 }: {
   initial: Authoring;
   taxonomy: TaxNode[];
   media: MediaItem[];
+  documents: AttachableDoc[];
+  canUpload: boolean;
   canReview: boolean;
 }) {
+  const [media, setMedia] = useState(initialMedia);
   const router = useRouter();
   const v = initial.version;
   const [title, setTitle] = useState(v.title);
@@ -100,6 +112,7 @@ export function CourseEditor({
         requireComplete: l.requireComplete,
         mediaAssetId: l.mediaAssetId,
         bodyMd: l.bodyMd,
+        documentIds: l.documentIds ?? [],
       })),
     })),
   );
@@ -453,15 +466,29 @@ export function CourseEditor({
                             >
                               <option value="">Chọn video đã tải lên</option>
                               {media.map((x) => (
-                                <option key={x.id} value={x.id} disabled={x.status !== 'ready'}>
-                                  {x.providerAssetId} ({duration(x.durationSeconds)})
-                                  {x.status !== 'ready' ? ' - đang xử lý' : ''}
+                                <option key={x.id} value={x.id} disabled={x.status === 'failed'}>
+                                  {x.title || x.providerAssetId} ({duration(x.durationSeconds)})
+                                  {x.status === 'processing' || x.status === 'uploading'
+                                    ? ' - đang xử lý'
+                                    : x.status === 'failed'
+                                      ? ' - lỗi'
+                                      : ''}
                                 </option>
                               ))}
                             </select>
-                            <span className="hint">
-                              Tải video mới cần dịch vụ video (chờ chốt C7).
-                            </span>
+                            {canUpload ? (
+                              <VideoUpload
+                                onCreated={(m) => {
+                                  setMedia([m, ...media]);
+                                  setLesson(si, li, { mediaAssetId: m.id });
+                                }}
+                              />
+                            ) : (
+                              <span className="hint">
+                                Chưa cấu hình dịch vụ video (Bunny Stream) nên chưa tải video mới
+                                được.
+                              </span>
+                            )}
                           </label>
                         ) : null}
                         <label className="field">
@@ -478,6 +505,34 @@ export function CourseEditor({
                             onChange={(e) => setLesson(si, li, { bodyMd: e.target.value || null })}
                           />
                         </label>
+                        {documents.length > 0 ? (
+                          <div className="col g8">
+                            <span className="lbl">
+                              Tài liệu kèm bài (tối đa 10, chỉ tài liệu đã xuất bản)
+                            </span>
+                            <div className="col g4" style={{ maxHeight: 180, overflowY: 'auto' }}>
+                              {documents.map((d) => (
+                                <label key={d.id} className="row g8 sm">
+                                  <input
+                                    type="checkbox"
+                                    checked={l.documentIds.includes(d.id)}
+                                    disabled={
+                                      !l.documentIds.includes(d.id) && l.documentIds.length >= 10
+                                    }
+                                    onChange={(e) =>
+                                      setLesson(si, li, {
+                                        documentIds: e.target.checked
+                                          ? [...l.documentIds, d.id]
+                                          : l.documentIds.filter((x) => x !== d.id),
+                                      })
+                                    }
+                                  />
+                                  {d.title}
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null}
                         <div className="row g16 wrap">
                           <label className="row g8 sm">
                             <input
@@ -542,6 +597,7 @@ export function CourseEditor({
                                     requireComplete: true,
                                     mediaAssetId: null,
                                     bodyMd: null,
+                                    documentIds: [],
                                   },
                                 ],
                               }
@@ -566,4 +622,75 @@ export function CourseEditor({
 
 function confirmRemove(lessons: number): boolean {
   return lessons === 0 || window.confirm(`Xóa chương này cùng ${lessons} bài học trong bản nháp?`);
+}
+
+/** LRN-01: resumable upload straight to Bunny Stream (TUS); the API only hands out a short-lived signature. */
+function VideoUpload({ onCreated }: { onCreated: (m: MediaItem) => void }) {
+  const [pct, setPct] = useState<number | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const start = useAction(async (file: File) => {
+    const title = file.name.replace(/\.[^.]+$/, '').slice(0, 200) || 'Video';
+    const r = await api<{
+      mediaId: string;
+      tus: { endpoint: string; headers: Record<string, string> };
+      metadata: { title: string; filetype: string };
+    }>('/teacher/media/uploads', { body: { title } });
+    const { Upload } = await import('tus-js-client');
+    setPct(0);
+    await new Promise<void>((resolve, reject) => {
+      const up = new Upload(file, {
+        endpoint: r.tus.endpoint,
+        headers: r.tus.headers,
+        metadata: { ...r.metadata, filetype: file.type || r.metadata.filetype },
+        retryDelays: [0, 3000, 10000, 30000],
+        chunkSize: 50 * 1024 * 1024,
+        onProgress: (sent, total) => setPct(Math.round((sent / total) * 100)),
+        onError: reject,
+        onSuccess: () => resolve(),
+      });
+      void up.findPreviousUploads().then((prev) => {
+        if (prev[0]) up.resumeFromPreviousUpload(prev[0]);
+        up.start();
+      });
+    });
+    setPct(null);
+    setMsg('Đã tải lên. Video đang được xử lý, bài học dùng được khi xử lý xong.');
+    onCreated({
+      id: r.mediaId,
+      provider: 'bunny',
+      providerAssetId: r.tus.headers.VideoId ?? '',
+      status: 'uploading',
+      durationSeconds: null,
+      title,
+    });
+  });
+  return (
+    <div className="col g4">
+      <label className="btn ghost sm" style={{ alignSelf: 'flex-start' }}>
+        <span className="ic ic-plus sm" />
+        Tải video mới
+        <input
+          type="file"
+          accept="video/*"
+          hidden
+          disabled={start.busy}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void start.run(f);
+            e.target.value = '';
+          }}
+        />
+      </label>
+      {pct !== null ? (
+        <div className="sm" role="status">
+          Đang tải lên {pct}%
+          <div className="progress" style={{ marginTop: 4 }}>
+            <i style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      ) : null}
+      {msg ? <span className="hint">{msg}</span> : null}
+      <Alert>{start.error}</Alert>
+    </div>
+  );
 }

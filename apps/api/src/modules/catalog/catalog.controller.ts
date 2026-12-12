@@ -7,6 +7,12 @@ import { CatalogService } from './catalog.service';
 
 const ListQuery = z
   .object({
+    topic: z
+      .string()
+      .regex(/^[a-z0-9-]{1,60}$/)
+      .optional(),
+    price: z.enum(['free', 'under500', '500to1000', 'over1000']).optional(),
+    teacher: z.string().uuid().optional(),
     level: z
       .string()
       .regex(/^[a-z0-9-]{1,60}$/)
@@ -34,6 +40,7 @@ const LessonInput = z
     isFreePreview: z.boolean().default(false),
     requireComplete: z.boolean().default(true),
     mediaAssetId: zUuid.nullable().optional(),
+    documentIds: z.array(zUuid).max(10).default([]),
     bodyMd: zMarkdown(50_000).nullable().optional(),
   })
   .strict();
@@ -69,6 +76,12 @@ const ReasonBody = z.object({ reason: zText(5, 500) }).strict();
 @Controller()
 export class CatalogController {
   constructor(private readonly catalog: CatalogService) {}
+
+  @Public()
+  @Get('teachers')
+  teachers() {
+    return this.catalog.teachers();
+  }
 
   @Public()
   @Get('taxonomy')

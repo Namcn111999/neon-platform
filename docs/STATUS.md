@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật lần cuối: 2026-12-11 (tối)
+Cập nhật lần cuối: 2026-12-12
 
 ## Đã làm
 - **Giai đoạn 1, Phân tích** (bản nháp): tầm nhìn và phạm vi, 96 yêu cầu chức năng có mã và ưu tiên, ma trận vai trò và quyền, 61 quy tắc nghiệp vụ có mã BR, yêu cầu phi chức năng với số đo.
@@ -24,26 +24,32 @@ Cập nhật lần cuối: 2026-12-11 (tối)
   - **Triển khai**: `deploy/` (Compose bản máy chủ, Caddy HTTPS, tài khoản CSDL `neon_app` chỉ đọc/ghi dữ liệu, file biến môi trường mẫu), hướng dẫn `docs/05-deploy.md`, xóa dữ liệu mẫu bằng `db/purge-demo.sql`.
   - **Dữ liệu mẫu** (chỉ môi trường thử, `is_demo = true`): 6 tài khoản `*@neon.test`, 2 khóa ghi rõ "khóa mẫu" với bài đọc nội dung chuẩn và 4 video ghi chữ "VIDEO MẪU", tài khoản nhận tiền mẫu `000000000000`, mã `NEONTHU10`.
 
+- **Hoàn tất R1** (2026-12-12, D26 đến D32): migration `0002_r1_completion.sql` (kiểm bất biến đạt trên CSDL mới); 113 test đạt (thêm 23 test tích hợp mới có mã BR, test chữ ký cổng đối chiếu SDK payOS, test TOTP theo vector RFC, test quét virus với clamd giả lập trên PostgreSQL thật); kiểm thử đầu-cuối bằng trình duyệt luồng giáo viên tải PDF → quét → gửi duyệt → biên tập viên bị buộc bật 2FA → duyệt → khách thấy cần đăng nhập → học sinh xem và tải về; trình phát có chỉnh tốc độ.
+  - **2FA nhân sự** (BR-SEC-09): TOTP + 10 mã khôi phục, chặn API nhân sự đến khi bật, bước nhập mã khi đăng nhập, phiên bật 2FA được nâng quyền ngay, chống dùng lại mã.
+  - **Cổng VNPay, MoMo, payOS** (PAY-03, PAY-04, PAY-06): chọn cổng ở trang đơn hàng, IPN/webhook kiểm chữ ký và số tiền, tiền về đơn đã trả được đánh dấu cần hoàn, tiền về muộn chỉ nhận khi còn bán cùng giá, đối soát tự động 10 phút và trang **Thanh toán qua cổng**.
+  - **Video Bunny Stream** (LRN-01, LRN-07): tải video thẳng lên Bunny (TUS, tiếp tục được), webhook trạng thái, phát HLS (hls.js) qua URL ký có hạn, chọn tốc độ, chất lượng, phụ đề.
+  - **Thư viện tài liệu** (DOC-01..03, 05, 07; LRN-04; ADM-08): kho S3 hoặc ổ đĩa, chỉ PDF, quét ClamAV (thất bại thì đóng), khai bản quyền bắt buộc, biên tập viên duyệt có kết quả quét và tệp trùng, quyền xem công khai/đăng nhập/học viên khóa/bán riêng, xem PDF trong trang bằng link ký ngắn hạn, giới hạn lượt tải mỗi ngày, gắn tài liệu vào bài học, trang `/thu-vien` công khai có sitemap.
+  - **Khác**: lọc khóa theo lớp, chuyên đề, dạng thi, giá, giáo viên (SRC-02); xuất CSV đơn hàng (ADM-03); đăng nhập Google (ACC-02); CSP cho Bunny, S3 và hls.js; bộ triển khai thêm ClamAV, volume tệp, toàn bộ biến môi trường mới.
+  - Sửa lỗi phát hiện khi kiểm thử: làm mới phiên từ trình duyệt thiếu header CSRF nên phiên vừa bật 2FA không được nâng quyền.
+
 ## R1 còn thiếu (chưa làm)
-- **Cổng VNPay, MoMo, PayOS** (PAY-03, R1 cần ít nhất 2 cổng): chờ tài khoản merchant (C6). Hiện chỉ có chuyển khoản QR (D19).
-- **Dịch vụ video thật** (LRN-01 HLS, LRN-07 phụ đề, chất lượng; tải video lên): chờ C7. Hiện có nhà cung cấp `demo` phát MP4.
-- **Thư viện tài liệu** (DOC-01..07, LRN-04 xem PDF, ADM-08): cần kho tệp S3 và quét virus; chưa làm. Bài đọc hiện là văn bản Markdown.
-- **2FA cho nhân sự** (BR-SEC-09): chưa làm; bắt buộc trước khi chạy thật với nhiều người quản trị.
-- Đăng nhập Google (ACC-02, mức S), combo/gói/thuê bao (CAT-08), nhiều giáo viên một khóa trên giao diện (CAT-07), Meilisearch (SRC, đang dùng PostgreSQL), lọc theo lớp/chuyên đề trên giao diện (API đã hỗ trợ), xuất CSV doanh thu, đối soát tự động với báo cáo cổng (PAY-06), xuất và xóa dữ liệu cá nhân (ACC-10).
+- Chạy thử với **tài khoản thật** của cổng thanh toán, Bunny, Google (chỉ mới thử bằng chữ ký mô phỏng theo tài liệu chính thức); riêng định dạng token CDN của Bunny cần xác nhận (`05-deploy.md` mục 7).
+- Combo/gói/thuê bao (CAT-08), nhiều giáo viên một khóa trên giao diện (CAT-07), Meilisearch (đang dùng PostgreSQL), xuất và xóa dữ liệu cá nhân (ACC-10), màn tải phụ đề trong Neon (hiện quản lý ở Bunny), xem trước tài liệu cho khách (DOC-04).
 - Kỹ thuật: CSP có nonce (hiện `unsafe-inline` cho script), dependency-cruiser kiểm ranh giới module, Sentry/OpenTelemetry (C19), đo Core Web Vitals (SEO-04), load test.
-- Chưa build thử image Docker (môi trường làm việc không có Docker daemon); `docker compose config` hợp lệ cho cả hai file.
+- Chưa build thử image Docker trên máy có Docker daemon; `docker compose config` hợp lệ.
 
 ## Đang chờ
 - Chốt C23, C24 (đơn vị trung gian nhận tiền: đã có sẵn bộ chuyển đổi SePay; thời hạn đơn và hoàn tiền thừa).
-- Chốt C6, C7 để làm phần cổng thanh toán và video còn thiếu của R1.
+- Chốt C6 (cổng nào, pháp nhân đăng ký merchant), C7 (Bunny hay Cloudflare Stream), C29 (kho tệp): mã đã sẵn, chỉ cần điền khóa.
 - Chốt C20 đến C22 (nhà cung cấp AI và ngân sách, AI cho học sinh, người duyệt giáo án).
 - Chốt C15 đến C18 (công thức điểm thách đấu, nhà cung cấp video 1-1, giá buổi 1-1, ghi hình và tuổi).
 - Chủ dự án duyệt phân tích và kiến trúc (C1 đến C4, C9) và chọn nơi đặt môi trường thử (C27).
 
 ## Bước tiếp theo
-1. Chủ dự án dựng môi trường thử theo `docs/05-deploy.md`, đi thử các luồng bằng tài khoản mẫu, duyệt R1 bản chạy được.
-2. Chốt C6, C7, C23 rồi làm: cổng thanh toán, dịch vụ video, thư viện tài liệu, 2FA nhân sự.
-3. Trước khi chạy thật: xóa dữ liệu mẫu, bật sao lưu và thử khôi phục, tư vấn pháp lý (C9), nhập nội dung thật.
+1. Chủ dự án dựng môi trường thử theo `docs/05-deploy.md`, đi thử các luồng bằng tài khoản mẫu, duyệt R1.
+2. Đăng ký sandbox VNPay/MoMo/payOS, thư viện Bunny, OAuth Google; điền khóa vào `deploy/.env` và chạy thử với tài khoản thật (mục 6, 7, 9 của hướng dẫn).
+3. Trước khi chạy thật: chốt C6, C7, C23, C28, C29; xóa dữ liệu mẫu; nhân sự bật 2FA; bật sao lưu và thử khôi phục; tư vấn pháp lý (C9); nhập nội dung thật.
+4. Sau khi R1 được duyệt: bắt đầu R2 (ngân hàng câu hỏi, đề thi).
 
 ## Rủi ro đang mở
 - Phạm vi lớn: giữ phát hành theo R1 đến R4.

@@ -496,4 +496,76 @@ export class OrdersService {
       return { refundId: refund.id, status: next };
     });
   }
+
+  async ordersCsv(days: number): Promise<string> {
+    const rows = await this.db
+      .selectFrom('orders as o')
+      .innerJoin('users as u', 'u.id', 'o.payerId')
+      .leftJoin('couponRedemptions as cr', 'cr.orderId', 'o.id')
+      .leftJoin('coupons as c', 'c.id', 'cr.couponId')
+      .select([
+        'o.code',
+        'o.status',
+        'o.createdAt',
+        'o.paidAt',
+        'o.subtotal',
+        'o.discount',
+        'o.total',
+        'u.email',
+        'c.code as coupon',
+        sql<string>`(select string_agg(oi.product_snapshot->>'name', '; ') from order_items oi where oi.order_id = o.id)`.as(
+          'items',
+        ),
+        sql<string>`(select coalesce(sum(r.amount), 0)::text from refunds r where r.order_id = o.id and r.status = 'completed')`.as(
+          'refunded',
+        ),
+        sql<string>`(select string_agg(distinct p.provider, ',') from payments p where p.order_id = o.id and p.status = 'succeeded')`.as(
+          'method',
+        ),
+      ])
+      .where('o.createdAt', '>', new Date(Date.now() - days * 86_400_000))
+      .orderBy('o.createdAt', 'desc')
+      .limit(50_000)
+      .execute();
+    const esc = (v: unknown) => {
+      const t =
+        v === null || v === undefined ? '' : v instanceof Date ? v.toISOString() : String(v);
+      // Prevent spreadsheet formula injection and quote every field.
+      const safe = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const header = [
+      'Ma don',
+      'Trang thai',
+      'Tao luc (UTC)',
+      'Thanh toan luc (UTC)',
+      'Tam tinh',
+      'Giam gia',
+      'Tong',
+      'Da hoan',
+      'Ma giam gia',
+      'Phuong thuc',
+      'Nguoi mua',
+      'San pham',
+    ];
+    const lines = rows.map((r) =>
+      [
+        r.code,
+        r.status,
+        r.createdAt,
+        r.paidAt,
+        r.subtotal,
+        r.discount,
+        r.total,
+        r.refunded,
+        r.coupon,
+        r.method,
+        r.email,
+        r.items,
+      ]
+        .map(esc)
+        .join(','),
+    );
+    return [header.map(esc).join(','), ...lines].join('\r\n') + '\r\n';
+  }
 }

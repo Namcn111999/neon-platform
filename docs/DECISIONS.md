@@ -28,6 +28,13 @@
 | D24 | Video môi trường thử dùng nhà cung cấp `demo` (MP4 qua URL ký có hạn gắn người xem, cùng cơ chế giới hạn thiết bị); Bunny/Cloudflare làm khi chốt C7 | Đề xuất khi làm M4, 2026-12-11 |
 | D25 | Phân quyền CSDL ở máy chủ: ứng dụng dùng `neon_app` (chỉ DML), migration và tạo phân vùng dùng tài khoản chủ | Theo `05-validation-security.md`, 2026-12-11 |
 | D19 | Mọi thứ thu tiền (khóa, tài liệu, gói đề, buổi thi 1-1) do **admin hoặc tài chính đặt giá**; thanh toán chuyển khoản sinh **QR VietQR với nội dung tự sinh theo đơn** (`NEON DH1042 KHOA HOA 9 NANG CAO`) và tự khớp tiền về (BR-PAY-16..23, ADR-17) | Chủ dự án yêu cầu |
+| D26 | **2FA bắt buộc cho nhân sự** (BR-SEC-09): TOTP chuẩn RFC 6238 (ứng dụng Google Authenticator, Microsoft Authenticator...), 10 mã khôi phục dùng một lần, khóa bí mật mã hóa AES-256-GCM, chống dùng lại mã trong cùng 30 giây. Quản trị, tài chính, điều hành, biên tập bị chặn API nhân sự đến khi bật 2FA (mặc định bật ở production, tắt được bằng `REQUIRE_STAFF_MFA`); giáo viên, học sinh, phụ huynh không bắt buộc | Làm khi hoàn tất R1, 2026-12-12. Lý do: `05-validation-security.md` yêu cầu trước khi giao quyền tiền và nội dung cho nhiều người |
+| D27 | **Bộ chuyển đổi cổng VNPay 2.1.0, MoMo v3 (captureWallet), payOS** viết sẵn sau lớp trừu tượng chung (D4), đối chiếu tài liệu chính thức và SDK `@payos/node` ngày 2026-12-12. Cổng chỉ hiện khi đủ khóa trong biến môi trường. IPN/webhook kiểm chữ ký và số tiền, xử lý trùng an toàn; tiền về đơn đã trả bị đánh dấu cần hoàn và báo kế toán; đối soát tự động mỗi 10 phút bằng API tra cứu (PAY-06). **C6 vẫn để chủ dự án chốt** | Làm khi hoàn tất R1, 2026-12-12 |
+| D28 | **Bộ chuyển đổi Bunny Stream** viết sẵn: giáo viên tải video thẳng lên Bunny bằng TUS (chữ ký theo từng video, hết hạn sau 6 giờ), webhook có chữ ký cập nhật trạng thái mã hóa, phát HLS qua URL ký có hạn của CDN (token xác thực nâng cao, khóa theo thư mục video). Định dạng token cần **thử lại với tài khoản thật**. Nhà cung cấp `demo` giữ cho môi trường thử. **C7 vẫn để chủ dự án chốt** (Cloudflare Stream có thể thêm sau cùng giao diện) | Làm khi hoàn tất R1, 2026-12-12 |
+| D29 | **Kho tài liệu**: hai trình điều khiển, S3 tương thích (AWS, Cloudflare R2, MinIO; tải lên và xem bằng URL ký sẵn có hạn) hoặc ổ đĩa cục bộ (volume Docker, URL ký HMAC). Chỉ nhận PDF, kiểm loại thật bằng chữ ký tệp, giới hạn dung lượng (`doc_max_file_mb`), tệp chưa quét sạch không bao giờ được phát | Làm khi hoàn tất R1, 2026-12-12. Lý do: chạy được ngay trên một VPS, chuyển sang S3 chỉ cần đổi biến môi trường |
+| D30 | **Quét virus bằng ClamAV** (clamd INSTREAM) ở worker; **thất bại thì đóng**: ngoài môi trường dev, không có máy quét thì tệp ở trạng thái lỗi và không gửi duyệt được. Tệp nhiễm hoặc sai loại bị xóa khỏi kho. Lưu SHA-256 để biên tập viên thấy tệp trùng | Làm khi hoàn tất R1, 2026-12-12 (BR-SEC-04) |
+| D31 | **Đăng nhập Google** (ACC-02): OAuth 2.0 + PKCE, kiểm `iss`, `aud`, hạn và `email_verified`. Liên kết theo mã Google trước, sau đó theo **email đã xác minh** (Google đã xác minh email); chưa có thì tạo tài khoản học sinh. Tài khoản nhân sự có 2FA vẫn phải nhập mã sau khi đăng nhập Google | Làm khi hoàn tất R1, 2026-12-12 |
+| D32 | Lọc khóa học theo lớp, chuyên đề, dạng thi, khoảng giá, giáo viên (SRC-02) bằng PostgreSQL; xuất CSV đơn hàng 30/90/365 ngày cho tài chính (ADM-03), UTF-8 có BOM để mở bằng Excel, chống chèn công thức | Làm khi hoàn tất R1, 2026-12-12 |
 
 ## Chờ chốt
 | # | Câu hỏi | Gợi ý |
@@ -37,8 +44,8 @@
 | C3 | Quy mô kỳ vọng (người dùng, đồng thời, thi chung) để chốt cỡ hạ tầng | Đang giả định ở `05-nfr.md` mục 1 |
 | C4 | Giáo viên: nhân viên của trung tâm hay cộng tác viên có chia sẻ doanh thu (đưa vào R1 hay để R4) | Hiện giả định R4 |
 | C5 | Tên miền: đề xuất `hocneon.vn` (rồi `neonhoa.vn`); chủ dự án tự kiểm tra và đăng ký; tra cứu nhãn hiệu "Neon" | Tên và logo đã chốt (D10, D11) |
-| C6 | Tài khoản merchant VNPay, MoMo, PayOS: ai đăng ký, pháp nhân nào | Cần bắt đầu sớm, mất thời gian |
-| C7 | Nhà cung cấp video cụ thể (Bunny hay Cloudflare Stream) | Cả hai đều phù hợp, chọn theo giá và vùng |
+| C6 | Tài khoản merchant VNPay, MoMo, PayOS: ai đăng ký, pháp nhân nào; R1 dùng cổng nào | Cần bắt đầu sớm, mất thời gian. Cả ba bộ chuyển đổi đã viết sẵn (D27), chỉ cần điền khóa |
+| C7 | Nhà cung cấp video cụ thể (Bunny hay Cloudflare Stream) | Cả hai đều phù hợp, chọn theo giá và vùng. Bộ chuyển đổi Bunny đã viết sẵn (D28) |
 | C8 | Nguồn đề HSG và ôn thi: tự soạn hay có giấy phép sử dụng | Ảnh hưởng BR-EXM-16 |
 | C9 | Ngưỡng tuổi và quy trình đồng ý của phụ huynh; yêu cầu lưu trữ dữ liệu trong nước; hóa đơn điện tử | Cần tư vấn pháp lý |
 | C10 | Ngôn ngữ nội dung khóa học (chỉ tiếng Việt hay có bản Anh) | Giả định tiếng Việt ở R1, giao diện song ngữ |
@@ -58,3 +65,4 @@
 | C24 | Thời hạn giữ đơn chuyển khoản (đề xuất 30 phút) và chính sách tiền về muộn, hoàn phần thừa (đề xuất hoàn trong 3 ngày làm việc) | Chủ dự án quyết cùng C11
 | C27 | Nhà cung cấp VPS cho môi trường thử | Bộ triển khai VPS + Docker Compose + Caddy đã sẵn (D21); chỉ cần chọn nhà cung cấp và tên miền
 | C28 | Nhà cung cấp email giao dịch (SMTP) | Hiện email chỉ ghi vào log của worker; cần trước khi mở cho người dùng thật
+| C29 | Kho tệp tài liệu: dùng ổ đĩa VPS (volume, nhớ sao lưu) hay S3 tương thích (AWS, Cloudflare R2...) | Cả hai đã chạy được (D29); R2 rẻ khi nhiều lượt tải

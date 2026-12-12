@@ -278,3 +278,192 @@ export function FamilyPanel({
     </div>
   );
 }
+
+/** BR-SEC-09: TOTP setup with QR, confirmation code and one-time recovery codes. */
+export function MfaPanel({ enabled, required }: { enabled: boolean; required: boolean }) {
+  const router = useRouter();
+  const [step, setStep] = useState<'idle' | 'setup' | 'codes' | 'disable'>('idle');
+  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [setup, setSetup] = useState<{ qr: string; secret: string } | null>(null);
+  const [codes, setCodes] = useState<string[]>([]);
+  const start = useAction(async () => {
+    const r = await api<{ otpauthUri: string; secret: string }>('/me/mfa/setup', {
+      body: { password },
+    });
+    const QR = (await import('qrcode')).default;
+    setSetup({ qr: await QR.toDataURL(r.otpauthUri, { margin: 1, width: 220 }), secret: r.secret });
+    setPassword('');
+    setStep('setup');
+  });
+  const enable = useAction(async () => {
+    const r = await api<{ recoveryCodes: string[] }>('/me/mfa/enable', { body: { code } });
+    setCodes(r.recoveryCodes);
+    setCode('');
+    setStep('codes');
+    // Refresh the session so the new access token carries the 2FA flag.
+    // Through the client helper so the CSRF header is sent (the refresh route requires it).
+    await api('/auth/refresh', { method: 'POST' });
+  });
+  const disable = useAction(async () => {
+    await api('/me/mfa/disable', { body: { password, code } });
+    setStep('idle');
+    setPassword('');
+    setCode('');
+    // Through the client helper so the CSRF header is sent (the refresh route requires it).
+    await api('/auth/refresh', { method: 'POST' });
+    router.refresh();
+  });
+
+  if (step === 'codes') {
+    return (
+      <div className="col g12">
+        <Alert kind="ok">Đã bật xác thực hai lớp.</Alert>
+        <p className="sm">
+          Lưu 10 mã khôi phục này ở nơi an toàn. Mỗi mã dùng được một lần khi bạn mất điện thoại. Mã
+          chỉ hiện một lần.
+        </p>
+        <pre className="mono card flat" style={{ padding: 12, columns: 2, margin: 0 }}>
+          {codes.join('\n')}
+        </pre>
+        <button
+          type="button"
+          className="btn"
+          style={{ alignSelf: 'flex-start' }}
+          onClick={() => (setStep('idle'), router.refresh())}
+        >
+          Tôi đã lưu các mã
+        </button>
+      </div>
+    );
+  }
+  if (enabled) {
+    return step === 'disable' ? (
+      <form
+        className="col g8"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void disable.run();
+        }}
+      >
+        <input
+          className="input"
+          type="password"
+          placeholder="Mật khẩu"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <input
+          className="input mono"
+          inputMode="numeric"
+          placeholder="Mã 6 số"
+          required
+          maxLength={6}
+          value={code}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+        />
+        <div className="row g8">
+          <button className="btn danger sm" disabled={disable.busy}>
+            Tắt 2FA
+          </button>
+          <button type="button" className="btn plain sm" onClick={() => setStep('idle')}>
+            Hủy
+          </button>
+        </div>
+        <Alert>{disable.error}</Alert>
+      </form>
+    ) : (
+      <div className="col g8">
+        <span className="badge b-ok" style={{ alignSelf: 'flex-start' }}>
+          Đang bật
+        </span>
+        {required ? (
+          <p className="xs muted">
+            Vai trò của bạn bắt buộc 2FA, tắt đi sẽ khóa các chức năng quản trị.
+          </p>
+        ) : null}
+        <button
+          type="button"
+          className="btn ghost sm"
+          style={{ alignSelf: 'flex-start' }}
+          onClick={() => setStep('disable')}
+        >
+          Tắt xác thực hai lớp
+        </button>
+      </div>
+    );
+  }
+  if (step === 'setup' && setup) {
+    return (
+      <form
+        className="col g12"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void enable.run();
+        }}
+      >
+        <p className="sm">
+          1. Quét mã bằng Google Authenticator, Microsoft Authenticator hoặc ứng dụng tương tự.
+        </p>
+        <img
+          src={setup.qr}
+          alt="Mã QR cài đặt xác thực hai lớp"
+          width={180}
+          height={180}
+          style={{ border: '1px solid var(--line)', borderRadius: 12 }}
+        />
+        <p className="xs muted">
+          Không quét được? Nhập khóa: <span className="mono">{setup.secret}</span>
+        </p>
+        <label className="field">
+          <span className="lbl">2. Nhập mã 6 số đang hiện</span>
+          <input
+            className="input mono"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          />
+        </label>
+        <Alert>{enable.error}</Alert>
+        <button className="btn" style={{ alignSelf: 'flex-start' }} disabled={enable.busy}>
+          Bật xác thực hai lớp
+        </button>
+      </form>
+    );
+  }
+  return (
+    <form
+      className="col g8"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void start.run();
+      }}
+    >
+      {required ? (
+        <Alert kind="warn">
+          Tài khoản quản trị, kế toán, biên tập bắt buộc bật xác thực hai lớp.
+        </Alert>
+      ) : (
+        <p className="sm muted">Thêm một lớp bảo vệ: ngoài mật khẩu, cần mã từ điện thoại.</p>
+      )}
+      <input
+        className="input"
+        type="password"
+        placeholder="Nhập mật khẩu để bắt đầu"
+        autoComplete="current-password"
+        required
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <button className="btn sm" style={{ alignSelf: 'flex-start' }} disabled={start.busy}>
+        Bật xác thực hai lớp
+      </button>
+      <Alert>{start.error}</Alert>
+    </form>
+  );
+}

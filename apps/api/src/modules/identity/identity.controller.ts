@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   Res,
 } from '@nestjs/common';
@@ -16,10 +17,13 @@ import { z } from 'zod';
 import { ACCESS_COOKIE, CSRF_COOKIE, REFRESH_COOKIE } from '../../platform/auth/default-deny.guard';
 import { CurrentUser, Public, Roles, User } from '../../platform/auth/public.decorator';
 import { APP_CONFIG, AppConfig } from '../../platform/config';
+import { AppError } from '../../platform/http/errors';
 import { RateLimiter } from '../../platform/http/rate-limit';
 import { ZodPipe, zText, zUuid } from '../../platform/http/zod';
 import { FamilyService } from './family.service';
 import { ACCESS_TTL_SECONDS, IdentityService, IssuedSession } from './identity.service';
+import { MfaService } from './mfa.service';
+import { GoogleService } from './google.service';
 
 const zEmail = z.string().trim().toLowerCase().email().max(254);
 const zPassword = z.string().min(8).max(128);
@@ -56,6 +60,22 @@ const ProfileBody = z
 const PasswordBody = z
   .object({ currentPassword: z.string().min(1).max(128), newPassword: zPassword })
   .strict();
+const MfaLoginBody = z
+  .object({
+    challengeId: z.string().min(20).max(64),
+    code: z
+      .string()
+      .regex(/^\d{6}$/)
+      .optional(),
+    recoveryCode: z.string().max(20).optional(),
+  })
+  .strict()
+  .refine((b) => !!b.code || !!b.recoveryCode, { message: 'code or recoveryCode required' });
+const PasswordOnly = z.object({ password: z.string().min(1).max(128) }).strict();
+const CodeOnly = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
+const DisableMfaBody = z
+  .object({ password: z.string().min(1).max(128), code: z.string().regex(/^\d{6}$/) })
+  .strict();
 const InviteBody = z.object({ childEmail: zEmail }).strict();
 const AcceptBody = z.object({ code: z.string().trim().min(6).max(12) }).strict();
 
@@ -68,6 +88,8 @@ export class IdentityController {
   constructor(
     private readonly identity: IdentityService,
     private readonly family: FamilyService,
+    private readonly mfa: MfaService,
+    private readonly google: GoogleService,
     private readonly limiter: RateLimiter,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
@@ -135,10 +157,105 @@ export class IdentityController {
     // BR-SEC-02, 01-conventions: 5 per minute per IP+email, plus a wider per-IP cap.
     await this.limiter.hit(`login:${req.ip}:${body.email}`, 5, 60);
     await this.limiter.hit(`login-ip:${req.ip}`, 30, 300);
-    const session = await this.identity.login(body.email, body.password, meta(req));
+    const result = await this.identity.login(body.email, body.password, meta(req));
     await this.limiter.reset(`login:${req.ip}:${body.email}`);
+    if ('mfaRequired' in result) return result;
+    this.setSessionCookies(res, result);
+    return { user: result.user };
+  }
+
+  /** Relative same-site path only (no open redirect). */
+  private safeNext(next: unknown): string | null {
+    return typeof next === 'string' && /^\/(?!\/)[\w\-/.?=&%]{0,200}$/.test(next) ? next : null;
+  }
+
+  @Public()
+  @Get('auth/providers')
+  providers() {
+    return { google: this.google.enabled };
+  }
+
+  /** ACC-02: start Google sign-in (PKCE + state). */
+  @Public()
+  @Get('auth/google/start')
+  async googleStart(@Query('next') next: string | undefined, @Res() res: Response) {
+    res.redirect(302, await this.google.authorizationUrl(this.safeNext(next)));
+  }
+
+  @Public()
+  @Get('auth/google/callback')
+  async googleCallback(
+    @Req() req: Request,
+    @Query() q: Record<string, string>,
+    @Res() res: Response,
+  ) {
+    const web = this.config.webUrl.replace(/\/$/, '');
+    if (!q.code || !q.state) return res.redirect(302, `${web}/dang-nhap?loi=google`);
+    try {
+      const r = await this.google.callback(q.code, q.state);
+      const result = await this.identity.afterFirstFactor(r.userId, r.mfaEnabled, meta(req));
+      if ('mfaRequired' in result) {
+        const params = new URLSearchParams({
+          mfa: result.challengeId,
+          ...(r.next ? { next: r.next } : {}),
+        });
+        return res.redirect(302, `${web}/dang-nhap?${params}`);
+      }
+      this.setSessionCookies(res, result);
+      return res.redirect(302, `${web}${r.next ?? '/hoc'}`);
+    } catch (err) {
+      const code = err instanceof AppError ? err.code : 'google';
+      return res.redirect(302, `${web}/dang-nhap?loi=${encodeURIComponent(code)}`);
+    }
+  }
+
+  /** BR-SEC-09: second step of sign-in for accounts with 2FA. */
+  @Public()
+  @Post('auth/login/mfa')
+  @HttpCode(200)
+  async loginMfa(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body(new ZodPipe(MfaLoginBody)) body: z.infer<typeof MfaLoginBody>,
+  ) {
+    await this.limiter.hit(`mfa:${req.ip}`, 20, 300);
+    const session = await this.identity.loginSecondFactor(body.challengeId, body, meta(req));
     this.setSessionCookies(res, session);
     return { user: session.user };
+  }
+
+  @Get('me/mfa')
+  mfaStatus(@User() user: CurrentUser) {
+    return this.mfa.status(user.id);
+  }
+
+  @Post('me/mfa/setup')
+  @HttpCode(200)
+  mfaSetup(
+    @User() user: CurrentUser,
+    @Body(new ZodPipe(PasswordOnly)) body: z.infer<typeof PasswordOnly>,
+  ) {
+    return this.mfa.setup(user.id, body.password);
+  }
+
+  @Post('me/mfa/enable')
+  @HttpCode(200)
+  mfaEnable(
+    @User() user: CurrentUser,
+    @Req() req: Request,
+    @Body(new ZodPipe(CodeOnly)) body: z.infer<typeof CodeOnly>,
+  ) {
+    return this.mfa.enable(user.id, body.code, req.ip);
+  }
+
+  @Post('me/mfa/disable')
+  @HttpCode(204)
+  async mfaDisable(
+    @User() user: CurrentUser,
+    @Req() req: Request,
+    @Body(new ZodPipe(DisableMfaBody)) body: z.infer<typeof DisableMfaBody>,
+  ) {
+    await this.mfa.disable(user.id, body.password, body.code, req.ip);
   }
 
   @Public()

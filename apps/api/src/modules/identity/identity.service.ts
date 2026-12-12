@@ -6,6 +6,10 @@ import { APP_CONFIG, AppConfig } from '../../platform/config';
 import { DB } from '../../platform/database/database.module';
 import { AppError, notFound, rule } from '../../platform/http/errors';
 import { randomToken, sha256, signAccessToken } from '../../platform/auth/tokens';
+import { MfaService, type MfaChallenge } from './mfa.service';
+import { MFA_ROLES } from '../../platform/auth/default-deny.guard';
+
+export type { MfaChallenge };
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_DAYS = 30;
@@ -36,6 +40,7 @@ export class IdentityService {
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly mfa: MfaService,
   ) {}
 
   async register(input: {
@@ -192,10 +197,10 @@ export class IdentityService {
     email: string,
     password: string,
     meta: { ip?: string; device?: string },
-  ): Promise<IssuedSession> {
+  ): Promise<IssuedSession | MfaChallenge> {
     const user = await this.db
       .selectFrom('users')
-      .select(['id', 'passwordHash', 'status'])
+      .select(['id', 'passwordHash', 'status', 'mfaEnabledAt'])
       .where('email', '=', email)
       .executeTakeFirst();
     dummyHash ??= hash('not-a-real-password', ARGON);
@@ -211,7 +216,33 @@ export class IdentityService {
     }
     if (user.status === 'suspended')
       throw new AppError(HttpStatus.FORBIDDEN, 'ACCOUNT_SUSPENDED', 'Account is suspended');
-    return this.issueSession(user.id, randomUUID(), meta);
+    return this.afterFirstFactor(user.id, !!user.mfaEnabledAt, meta);
+  }
+
+  /** Password or Google accepted: issue the session, or ask for the second factor (BR-SEC-09). */
+  async afterFirstFactor(
+    userId: string,
+    mfaEnabled: boolean,
+    meta: { ip?: string; device?: string },
+  ): Promise<IssuedSession | MfaChallenge> {
+    if (mfaEnabled) return this.mfa.createChallenge(userId);
+    return this.issueSession(userId, randomUUID(), meta);
+  }
+
+  async loginSecondFactor(
+    challengeId: string,
+    input: { code?: string; recoveryCode?: string },
+    meta: { ip?: string; device?: string },
+  ): Promise<IssuedSession> {
+    const userId = await this.mfa.completeChallenge(challengeId, input);
+    const user = await this.db
+      .selectFrom('users')
+      .select('status')
+      .where('id', '=', userId)
+      .executeTakeFirstOrThrow();
+    if (user.status === 'suspended' || user.status === 'deleted')
+      throw new AppError(HttpStatus.FORBIDDEN, 'ACCOUNT_SUSPENDED', 'Account is suspended');
+    return this.issueSession(userId, randomUUID(), meta);
   }
 
   private async rolesOf(userId: string): Promise<string[]> {
@@ -243,11 +274,17 @@ export class IdentityService {
       .returning('id')
       .executeTakeFirstOrThrow();
     const roles = await this.rolesOf(userId);
+    const mfaRow = await this.db
+      .selectFrom('users')
+      .select('mfaEnabledAt')
+      .where('id', '=', userId)
+      .executeTakeFirst();
     const accessToken = signAccessToken(
       {
         sub: userId,
         sid: session.id,
         roles,
+        mfa: !!mfaRow?.mfaEnabledAt,
         exp: Math.floor(Date.now() / 1000) + ACCESS_TTL_SECONDS,
       },
       this.config.authSecret,
@@ -345,10 +382,17 @@ export class IdentityService {
         'status',
         'emailVerifiedAt',
         'createdAt',
+        'mfaEnabledAt',
       ])
       .where('id', '=', userId)
       .executeTakeFirst();
     if (!user) throw notFound('User');
+    const hasPassword = !!(await this.db
+      .selectFrom('users')
+      .select('id')
+      .where('id', '=', userId)
+      .where('passwordHash', 'is not', null)
+      .executeTakeFirst());
     const roles = await this.rolesOf(userId);
     const consentAge = Number(await getSetting(this.db, 'child_consent_age', 16));
     const isMinor = user.birthDate ? ageOn(String(user.birthDate)) < consentAge : false;
@@ -367,6 +411,13 @@ export class IdentityService {
       needsGuardianConsent: isMinor && !hasConsent,
       // Matrix note 1 + ACC-01: purchase needs a verified email and, for minors, guardian consent.
       canPurchase: !!user.emailVerifiedAt && (!isMinor || hasConsent),
+      mfaEnabled: !!user.mfaEnabledAt,
+      // BR-SEC-09: staff accounts must turn 2FA on before using staff features.
+      mfaRequired:
+        this.config.requireStaffMfa &&
+        roles.some((r) => MFA_ROLES.includes(r)) &&
+        !user.mfaEnabledAt,
+      hasPassword,
     };
   }
 
